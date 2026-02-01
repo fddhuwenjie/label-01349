@@ -1,0 +1,36 @@
+<view class="tab-bar">
+  <view
+    class="tab-bar-item"
+    wx:for="{{list}}"
+    wx:key="index"
+    data-path="{{item.pagePath}}"
+    data-index="{{index}}"
+    bindtap="switchTab"
+  >
+    <view class="icon-wrapper">
+      <!-- 首页图标 -->
+      <view wx:if="{{index === 0}}" class="icon {{selected === index ? 'active' : ''}}">
+        <view class="icon-home">
+          <view class="house-body"></view>
+          <view class="house-roof"></view>
+        </view>
+      </view>
+      <!-- 订单图标 -->
+      <view wx:elif="{{index === 1}}" class="icon {{selected === index ? 'active' : ''}}">
+        <view class="icon-order">
+          <view class="order-paper"></view>
+          <view class="order-line"></view>
+          <view class="order-line short"></view>
+        </view>
+      </view>
+      <!-- 我的图标 -->
+      <view wx:else class="icon {{selected === index ? 'active' : ''}}">
+        <view class="icon-profile">
+          <view class="profile-head"></view>
+          <view class="profile-body"></view>
+        </view>
+      </view>
+    </view>
+    <text class="tab-text {{selected === index ? 'active' : ''}}">{{item.text}}</text>
+  </view>
+</view>

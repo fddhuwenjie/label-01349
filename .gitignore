@@ -1,0 +1,39 @@
+# ==================== 通用 ====================
+.DS_Store
+*.log
+*.local
+.env
+.env.local
+.env.*.local
+
+# ==================== Backend ====================
+backend/node_modules/
+backend/npm-debug.log*
+backend/yarn-debug.log*
+backend/yarn-error.log*
+backend/dist/
+backend/build/
+backend/.env
+
+# ==================== 微信小程序 frontend-mp ====================
+frontend-mp/node_modules/
+frontend-mp/miniprogram_npm/
+frontend-mp/.DS_Store
+frontend-mp/project.private.config.json
+frontend-mp/*.log
+
+# ==================== Docker ====================
+*.tar
+.docker/
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ==================== 系统 ====================
+Thumbs.db
+ehthumbs.db
+Desktop.ini

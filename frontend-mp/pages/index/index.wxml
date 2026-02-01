@@ -1,0 +1,31 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="heart">💕</text>
+    <text class="title">情侣点菜</text>
+    <text class="subtitle">一起点，更甜蜜</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="restaurant-list" wx:else>
+    <view
+      class="restaurant-card"
+      wx:for="{{restaurants}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goRestaurant"
+    >
+      <view class="cover-wrap">
+        <image class="cover" src="{{item.cover_image}}" mode="aspectFill" />
+        <view class="rating">⭐ {{item.rating}}</view>
+      </view>
+      <view class="info">
+        <text class="name">{{item.name}}</text>
+        <text class="desc">{{item.description}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,42 @@
+services:
+  mysql:
+    image: mariadb:10.11
+    container_name: couple-order-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: couple_order
+      MYSQL_USER: couple
+      MYSQL_PASSWORD: couple123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: couple-order-backend
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: production
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: couple
+      MYSQL_PASSWORD: couple123
+      MYSQL_DATABASE: couple_order
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

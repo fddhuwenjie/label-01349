@@ -1,0 +1,32 @@
+<!--pages/orders/orders.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">我的订单</text>
+    <text class="subtitle">和 TA 一起的美食记忆</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="order-list" wx:elif="{{orders.length > 0}}">
+    <view class="order-card" wx:for="{{orders}}" wx:key="id">
+      <view class="order-header">
+        <text class="restaurant-name">{{item.restaurant_name}}</text>
+        <text class="status status-{{item.status}}">{{item.status === 'pending' ? '待确认' : item.status === 'completed' ? '已完成' : item.status}}</text>
+      </view>
+      <view class="order-info">
+        <text class="amount">¥{{item.total_amount}}</text>
+        <text class="time">{{item.created_at}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text class="empty-icon">💕</text>
+    <text class="empty-text">还没有订单</text>
+    <text class="empty-hint">和 TA 一起去点些好吃的吧</text>
+  </view>
+</view>
+
+<view class="tab-placeholder"></view>

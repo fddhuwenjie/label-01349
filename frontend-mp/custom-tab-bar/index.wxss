@@ -1,0 +1,153 @@
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100rpx;
+  background: #fff;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+  z-index: 999;
+}
+
+.tab-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0;
+}
+
+.icon-wrapper {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4rpx;
+}
+
+.icon {
+  transition: all 0.2s;
+}
+
+/* 首页图标 - 小房子 */
+.icon-home {
+  position: relative;
+  width: 40rpx;
+  height: 36rpx;
+}
+
+.house-body {
+  position: absolute;
+  bottom: 0;
+  left: 4rpx;
+  width: 32rpx;
+  height: 22rpx;
+  background: #999;
+  border-radius: 4rpx;
+  transition: background 0.2s;
+}
+
+.house-roof {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 20rpx solid transparent;
+  border-right: 20rpx solid transparent;
+  border-bottom: 16rpx solid #999;
+  transition: border-color 0.2s;
+}
+
+.icon.active .house-body {
+  background: #e91e63;
+}
+
+.icon.active .house-roof {
+  border-bottom-color: #e91e63;
+}
+
+/* 订单图标 - 文件 */
+.icon-order {
+  position: relative;
+  width: 32rpx;
+  height: 40rpx;
+}
+
+.order-paper {
+  width: 32rpx;
+  height: 40rpx;
+  background: #999;
+  border-radius: 4rpx;
+  transition: background 0.2s;
+}
+
+.order-line {
+  position: absolute;
+  top: 12rpx;
+  left: 6rpx;
+  width: 20rpx;
+  height: 4rpx;
+  background: #fff;
+  border-radius: 2rpx;
+}
+
+.order-line.short {
+  top: 22rpx;
+  width: 14rpx;
+}
+
+.icon.active .order-paper {
+  background: #e91e63;
+}
+
+/* 我的图标 - 人形 */
+.icon-profile {
+  position: relative;
+  width: 32rpx;
+  height: 40rpx;
+}
+
+.profile-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16rpx;
+  height: 16rpx;
+  background: #999;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.profile-body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28rpx;
+  height: 18rpx;
+  background: #999;
+  border-radius: 14rpx 14rpx 0 0;
+  transition: background 0.2s;
+}
+
+.icon.active .profile-head,
+.icon.active .profile-body {
+  background: #e91e63;
+}
+
+.tab-text {
+  font-size: 22rpx;
+  color: #999;
+  transition: color 0.2s;
+}
+
+.tab-text.active {
+  color: #e91e63;
+  font-weight: 500;
+}

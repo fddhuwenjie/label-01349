@@ -1,0 +1,123 @@
+<!--pages/restaurant/restaurant.wxml-->
+
+<!-- 选择桌号弹窗 -->
+<view class="table-modal" wx:if="{{showTableModal && restaurant}}">
+  <view class="table-modal-content">
+    <view class="table-modal-header">
+      <text class="table-modal-title">选择桌号</text>
+      <text class="table-modal-subtitle">{{restaurant.name}}</text>
+    </view>
+    <view class="table-grid">
+      <view 
+        class="table-item {{tableNumber === item ? 'selected' : ''}}"
+        wx:for="{{tables}}"
+        wx:key="*this"
+        data-table="{{item}}"
+        bindtap="selectTable"
+      >
+        <text>{{item}}</text>
+      </view>
+    </view>
+    <view class="table-modal-btn" bindtap="confirmTable">
+      <text>开始点餐</text>
+    </view>
+  </view>
+</view>
+
+<!-- 主内容区域 -->
+<view class="container" wx:if="{{restaurant && !showTableModal}}">
+  <scroll-view 
+    class="scroll-area" 
+    scroll-y 
+    enhanced 
+    show-scrollbar="{{false}}"
+    bounces="{{false}}"
+  >
+    <!-- 餐厅头部 -->
+    <view class="header">
+      <image class="cover" src="{{restaurant.cover_image}}" mode="aspectFill" />
+      <view class="overlay">
+        <view class="header-top">
+          <view class="table-badge">{{tableNumber}}号桌</view>
+        </view>
+        <view>
+          <text class="name">{{restaurant.name}}</text>
+          <text class="desc">{{restaurant.description}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 菜单列表 -->
+    <view class="menu">
+      <view class="category" wx:for="{{menu}}" wx:key="id">
+        <view class="cat-name">{{item.name}}</view>
+        <view class="dishes">
+          <view class="dish-card" wx:for="{{item.dishes}}" wx:for-item="dish" wx:key="id">
+            <image class="dish-img" src="{{dish.image}}" mode="aspectFill" />
+            <view class="dish-content">
+              <view class="dish-info">
+                <text class="dish-name">{{dish.name}}</text>
+                <text class="dish-desc">{{dish.description}}</text>
+                <view class="dish-tags" wx:if="{{dish.is_spicy || dish.is_hot}}">
+                  <text wx:if="{{dish.is_spicy}}" class="tag spicy">🌶️辣</text>
+                  <text wx:if="{{dish.is_hot}}" class="tag hot">🔥热销</text>
+                </view>
+              </view>
+              <view class="dish-bottom">
+                <text class="price">¥{{dish.price}}</text>
+                <view class="cart-control">
+                  <view class="minus-btn" wx:if="{{dish.cartQty > 0}}" catchtap="minusItem" data-id="{{dish.id}}">−</view>
+                  <text class="qty" wx:if="{{dish.cartQty > 0}}">{{dish.cartQty}}</text>
+                  <view class="add-btn" catchtap="addToCart" data-dish="{{dish}}">+</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 底部购物车栏 -->
+<view class="cart-bar" wx:if="{{restaurant && !showTableModal}}">
+  <view class="cart-left" bindtap="toggleCartPopup">
+    <view class="cart-icon-wrapper {{cartTotalCount > 0 ? 'has-items' : ''}}">
+      <text class="cart-icon">🛒</text>
+      <view class="cart-badge" wx:if="{{cartTotalCount > 0}}">{{cartTotalCount}}</view>
+    </view>
+    <view class="cart-info">
+      <text class="cart-total" wx:if="{{cartTotalCount > 0}}">¥{{cartTotal}}</text>
+      <text class="cart-hint" wx:else>未选购商品</text>
+    </view>
+  </view>
+  <view class="checkout-btn {{cartTotalCount > 0 ? 'active' : ''}}" bindtap="goCheckout">
+    <text>去结算</text>
+  </view>
+</view>
+
+<!-- 购物车弹窗遮罩 -->
+<view class="cart-popup-mask {{showCartPopup ? 'show' : ''}}" catchtap="hideCartPopup"></view>
+
+<!-- 购物车弹窗 -->
+<view class="cart-popup {{showCartPopup ? 'show' : ''}}">
+  <view class="popup-header">
+    <text class="popup-title">已选商品</text>
+    <view class="clear-btn" catchtap="clearCart">清空</view>
+  </view>
+  <view class="popup-list">
+    <view class="popup-item" wx:for="{{cart}}" wx:key="dish_id">
+      <image class="popup-item-img" src="{{item.image}}" mode="aspectFill" />
+      <view class="popup-item-info">
+        <text class="popup-item-name">{{item.name}}</text>
+        <text class="popup-item-price">¥{{item.price}}</text>
+      </view>
+      <view class="popup-item-control">
+        <view class="popup-ctrl-btn" catchtap="minusItem" data-id="{{item.dish_id}}">−</view>
+        <text class="popup-item-qty">{{item.quantity}}</text>
+        <view class="popup-ctrl-btn plus" catchtap="plusItem" data-id="{{item.dish_id}}">+</view>
+      </view>
+    </view>
+  </view>
+  <view class="popup-bottom-space"></view>
+</view>

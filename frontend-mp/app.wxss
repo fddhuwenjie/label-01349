@@ -1,0 +1,16 @@
+/* app.wxss - 全局样式 */
+page {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  background-color: #fff9fb;
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 情侣主题色 - 参考 Dribbble/Behance 情侣 App 设计 */
+:root {
+  --primary: #e91e63;
+  --primary-light: #f48fb1;
+  --primary-bg: #ffe8ef;
+  --card-bg: #ffffff;
+  --text-secondary: #999;
+}

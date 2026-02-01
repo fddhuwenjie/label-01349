@@ -1,0 +1,55 @@
+<!--pages/cart/cart.wxml-->
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <text class="title">确认订单</text>
+    <view class="header-info">
+      <text class="restaurant" wx:if="{{restaurantName}}">{{restaurantName}}</text>
+      <text class="table-num" wx:if="{{tableNumber}}">{{tableNumber}}号桌</text>
+    </view>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="section" wx:if="{{items.length > 0}}">
+    <view class="section-title">已选菜品</view>
+    <view class="items">
+      <view class="item" wx:for="{{items}}" wx:key="dish_id">
+        <image class="item-img" src="{{item.image}}" mode="aspectFill" />
+        <view class="item-info">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-price">¥{{item.price}}</text>
+        </view>
+        <view class="item-qty-control">
+          <view class="qty-btn" data-idx="{{index}}" bindtap="minus">−</view>
+          <text class="qty-num">{{item.quantity}}</text>
+          <view class="qty-btn" data-idx="{{index}}" bindtap="plus">+</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:else>
+    <text class="empty-icon">🛒</text>
+    <text class="empty-text">购物车是空的</text>
+  </view>
+
+  <!-- 备注 -->
+  <view class="section" wx:if="{{items.length > 0}}">
+    <view class="section-title">订单备注</view>
+    <view class="remark-input">
+      <input placeholder="选填，如：少辣、不要葱等" placeholder-class="placeholder" bindinput="onRemarkInput" value="{{remark}}" />
+    </view>
+  </view>
+</view>
+
+<!-- 底部结算栏 -->
+<view class="footer" wx:if="{{items.length > 0}}">
+  <view class="footer-left">
+    <text class="footer-label">合计</text>
+    <text class="footer-total">¥{{total}}</text>
+  </view>
+  <view class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submit">
+    <text>提交订单</text>
+  </view>
+</view>
