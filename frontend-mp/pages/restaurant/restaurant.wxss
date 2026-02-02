@@ -181,14 +181,13 @@ page {
   border-radius: 16rpx;
   overflow: hidden;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
-  min-height: 200rpx;
+  height: 180rpx;
 }
 
 .dish-img {
-  width: 200rpx;
-  min-height: 200rpx;
+  width: 180rpx;
+  height: 180rpx;
   flex-shrink: 0;
-  align-self: stretch;
 }
 
 .dish-content {
@@ -198,19 +197,21 @@ page {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
+  overflow: hidden;
 }
 
 .dish-info {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
 .dish-name {
   display: block;
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 600;
   color: #333;
-  margin-bottom: 8rpx;
+  margin-bottom: 4rpx;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -218,29 +219,25 @@ page {
 
 .dish-desc {
   display: block;
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #999;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .dish-tags {
   display: flex;
   gap: 6rpx;
-  margin-top: 6rpx;
-  flex-shrink: 0;
-  overflow: visible;
+  margin-top: 4rpx;
 }
 
 .tag {
   font-size: 18rpx;
-  padding: 2rpx 6rpx;
+  padding: 0 8rpx;
   border-radius: 4rpx;
-  white-space: nowrap;
-  flex-shrink: 0;
-  display: inline-block;
+  line-height: 28rpx;
 }
 
 .tag.spicy {

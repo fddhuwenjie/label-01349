@@ -59,8 +59,8 @@
                 <text class="dish-name">{{dish.name}}</text>
                 <text class="dish-desc">{{dish.description}}</text>
                 <view class="dish-tags" wx:if="{{dish.is_spicy || dish.is_hot}}">
-                  <text wx:if="{{dish.is_spicy}}" class="tag spicy">🌶️辣</text>
-                  <text wx:if="{{dish.is_hot}}" class="tag hot">🔥热销</text>
+                  <text wx:if="{{dish.is_spicy}}" class="tag spicy">辣</text>
+                  <text wx:if="{{dish.is_hot}}" class="tag hot">热销</text>
                 </view>
               </view>
               <view class="dish-bottom">
