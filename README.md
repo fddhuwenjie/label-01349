@@ -22,7 +22,7 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 
 启动完成后：
 - 后端 API：http://localhost:3001
-- 数据库：localhost:3306
+- 数据库：localhost:3307
 
 ### 方式二：本地开发
 
@@ -57,7 +57,7 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 | 服务 | 端口 | 说明 |
 |------|------|------|
 | backend | 3001 | Node.js + Express + TypeScript 后端 API |
-| mysql | 3306 | MariaDB 10.11 数据库 |
+| mysql | 3307 | MariaDB 10.11 数据库 |
 | frontend-mp | - | 微信小程序（需微信开发者工具打开） |
 
 ---
