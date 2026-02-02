@@ -16,7 +16,7 @@ Page({
     const restaurantId = options.restaurant
     const tableNumber = options.table || ''
     const items = wx.getStorageSync(`cart_${restaurantId}`) || []
-    const total = items.reduce((s, i) => s + i.price * i.quantity, 0).toFixed(2)
+    const total = items.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
     
     this.setData({ restaurantId, tableNumber, items, total })
     this.loadRestaurantName(restaurantId)

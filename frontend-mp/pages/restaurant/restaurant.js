@@ -46,7 +46,7 @@ Page({
 
   updateCartData(cart) {
     const cartTotalCount = cart.reduce((s, i) => s + i.quantity, 0)
-    const cartTotal = cart.reduce((s, i) => s + i.price * i.quantity, 0).toFixed(2)
+    const cartTotal = cart.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
     
     const { menu } = this.data
     const updatedMenu = menu.map(cat => ({
