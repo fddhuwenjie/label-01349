@@ -48,7 +48,9 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 
    - 下载 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
    - 打开 `frontend-mp` 目录
+   - AppID 配置：项目默认 AppID 为空，首次打开时选择「测试号」即可
    - 修改 `app.js` 中的 `apiBase` 为你的后端地址
+   - **重要**：在微信开发者工具中勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」
 
 ---
 
@@ -214,6 +216,8 @@ curl http://localhost:3001/api/restaurants/1/menu
 
 ## 注意事项
 
-1. **跨域问题**：小程序真机调试需在微信公众平台配置 request 合法域名
-2. **图片加载**：菜品图片使用 Unsplash 外链，需确保网络通畅
-3. **数据持久化**：Docker 使用 volume 存储数据库，`docker-compose down -v` 会清空数据
+1. **AppID 配置**：项目 `project.config.json` 中 AppID 为空，首次导入时选择「测试号」或填入自己的 AppID
+2. **域名校验**：本地开发需在微信开发者工具中勾选「详情 → 本地设置 → 不校验合法域名」
+3. **真机调试**：真机调试需在微信公众平台配置 request 合法域名，或开启调试模式
+4. **图片加载**：菜品图片使用 Unsplash 外链，需确保网络通畅
+5. **数据持久化**：Docker 使用 volume 存储数据库，`docker-compose down -v` 会清空数据
