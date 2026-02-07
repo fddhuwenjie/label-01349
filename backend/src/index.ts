@@ -155,7 +155,10 @@ app.post('/api/orders', async (req, res) => {
 // 获取订单列表
 app.get('/api/orders', async (req, res) => {
   try {
-    const { couple_id } = req.query;
+    const couple_id = parseInt(req.query.couple_id as string, 10);
+    if (isNaN(couple_id)) {
+      return res.json({ code: 1, message: '缺少couple_id参数' });
+    }
     const [rows] = await pool.execute(
       `SELECT o.*, r.name as restaurant_name FROM orders o 
        LEFT JOIN restaurants r ON o.restaurant_id = r.id 
@@ -164,7 +167,26 @@ app.get('/api/orders', async (req, res) => {
     );
     res.json({ code: 0, data: rows });
   } catch (error) {
+    console.error('获取订单失败:', error);
     res.status(500).json({ code: 1, message: '获取订单失败' });
+  }
+});
+
+// 获取订单明细
+app.get('/api/orders/:id/items', async (req, res) => {
+  try {
+    const orderId = parseInt(req.params.id, 10);
+    const [rows] = await pool.execute(
+      `SELECT oi.*, d.name as dish_name, d.image as dish_image 
+       FROM order_items oi 
+       LEFT JOIN dishes d ON oi.dish_id = d.id 
+       WHERE oi.order_id = ?`,
+      [orderId]
+    );
+    res.json({ code: 0, data: rows });
+  } catch (error) {
+    console.error('获取订单明细失败:', error);
+    res.status(500).json({ code: 1, message: '获取订单明细失败' });
   }
 });
 

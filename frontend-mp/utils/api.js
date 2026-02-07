@@ -29,4 +29,5 @@ module.exports = {
   getMenu: (id) => request(`/api/restaurants/${id}/menu`),
   createOrder: (data) => request('/api/orders', { method: 'POST', data }),
   getOrders: (coupleId) => request(`/api/orders?couple_id=${coupleId}`),
+  getOrderItems: (orderId) => request(`/api/orders/${orderId}/items`),
 }
