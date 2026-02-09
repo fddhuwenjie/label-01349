@@ -29,10 +29,15 @@ Page({
     try {
       const res = await api.getOrders(1) // couple_id = 1
       if (res.code === 0) {
-        this.setData({ orders: res.data, loading: false })
+        // 确保 orders 是数组
+        const orders = Array.isArray(res.data) ? res.data : []
+        this.setData({ orders: orders, loading: false })
+      } else {
+        this.setData({ orders: [], loading: false })
       }
     } catch (e) {
-      this.setData({ loading: false })
+      console.error('加载订单失败:', e)
+      this.setData({ orders: [], loading: false })
     }
   },
 
