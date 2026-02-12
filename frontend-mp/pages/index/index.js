@@ -1,5 +1,6 @@
 // pages/index/index.js
 const api = require('../../utils/api')
+const app = getApp()
 
 Page({
   data: {
@@ -12,6 +13,12 @@ Page({
   },
 
   onShow() {
+    // 检查登录状态
+    if (!app.globalData.userInfo) {
+      wx.redirectTo({ url: '/pages/login/login' })
+      return
+    }
+    
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 })
     }

@@ -34,6 +34,13 @@ services:
       MYSQL_USER: couple
       MYSQL_PASSWORD: couple123
       MYSQL_DATABASE: couple_order
+      # 支付模式: mock(模拟) 或 production(真实微信支付)
+      PAYMENT_MODE: mock
+      # 微信支付配置 (生产环境需要填写真实值)
+      WECHAT_APP_ID: ""
+      WECHAT_MCH_ID: ""
+      WECHAT_API_KEY: ""
+      WECHAT_NOTIFY_URL: ""
     depends_on:
       mysql:
         condition: service_healthy

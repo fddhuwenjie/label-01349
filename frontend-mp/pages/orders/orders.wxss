@@ -119,6 +119,13 @@
   font-size: 24rpx;
 }
 
+.detail-empty {
+  text-align: center;
+  padding: 20rpx;
+  color: #999;
+  font-size: 24rpx;
+}
+
 .detail-list {
   display: flex;
   flex-direction: column;

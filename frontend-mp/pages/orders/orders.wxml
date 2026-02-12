@@ -11,24 +11,24 @@
 
   <view class="order-list" wx:elif="{{orders.length > 0}}">
     <view class="order-card" wx:for="{{orders}}" wx:key="id">
-      <view class="order-main" bindtap="toggleDetail" data-id="{{item.id}}">
+      <view class="order-main">
         <view class="order-header">
           <text class="restaurant-name">{{item.restaurant_name}}</text>
           <text class="status status-{{item.status}}">{{item.status === 'pending' ? '待确认' : item.status === 'completed' ? '已完成' : item.status}}</text>
         </view>
         <view class="order-info">
           <text class="amount">¥{{item.total_amount}}</text>
-          <view class="info-right">
-            <text class="time">{{item.created_at}}</text>
-            <text class="arrow {{expandedId === item.id ? 'expanded' : ''}}">▼</text>
-          </view>
+          <text class="time">{{item.created_at}}</text>
         </view>
       </view>
       
-      <!-- 订单明细 -->
-      <view class="order-detail" wx:if="{{expandedId === item.id}}">
+      <!-- 订单明细 - 默认展开 -->
+      <view class="order-detail">
         <view class="detail-loading" wx:if="{{!orderItems[item.id]}}">
           <text>加载中...</text>
+        </view>
+        <view class="detail-empty" wx:elif="{{orderItems[item.id].length === 0}}">
+          <text>暂无明细</text>
         </view>
         <view class="detail-list" wx:else>
           <view class="detail-item" wx:for="{{orderItems[item.id]}}" wx:for-item="dish" wx:key="id">

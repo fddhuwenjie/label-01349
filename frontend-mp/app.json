@@ -1,5 +1,6 @@
 {
   "pages": [
+    "pages/login/login",
     "pages/index/index",
     "pages/restaurant/restaurant",
     "pages/cart/cart",
@@ -7,7 +8,8 @@
     "pages/profile/profile"
   ],
   "window": {
-    "backgroundTextStyle": "light",
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#fff9fb",
     "navigationBarBackgroundColor": "#fff",
     "navigationBarTitleText": "情侣点菜",
     "navigationBarTextStyle": "black"

@@ -1,12 +1,13 @@
 // pages/profile/profile.js
 const api = require('../../utils/api')
+const app = getApp()
 
 Page({
   data: {
     userInfo: {
-      nickname: '小情侣',
+      nickname: '',
       avatar: '',
-      coupleCode: 'LOVE2024',
+      coupleCode: '',
     },
     stats: {
       orders: 0,
@@ -15,6 +16,7 @@ Page({
   },
 
   onLoad() {
+    this.loadUserInfo()
     this.loadStats()
   },
 
@@ -22,13 +24,28 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 2 })
     }
-    // 每次显示时刷新统计
+    this.loadUserInfo()
     this.loadStats()
   },
 
+  loadUserInfo() {
+    const userInfo = app.globalData.userInfo
+    const inviteCode = wx.getStorageSync('inviteCode') || 'LOVE2024'
+    if (userInfo) {
+      this.setData({
+        'userInfo.nickname': userInfo.nickname,
+        'userInfo.avatar': userInfo.avatar,
+        'userInfo.coupleCode': inviteCode,
+      })
+    }
+  },
+
   async loadStats() {
+    const coupleId = app.globalData.coupleId
+    if (!coupleId) return
+    
     try {
-      const res = await api.getOrders(1) // couple_id = 1
+      const res = await api.getOrders(coupleId)
       if (res.code === 0 && res.data) {
         const orders = res.data
         const totalAmount = orders.reduce((sum, order) => sum + parseFloat(order.total_amount || 0), 0)
@@ -53,6 +70,22 @@ Page({
 
   goOrders() {
     wx.switchTab({ url: '/pages/orders/orders' })
+  },
+
+  logout() {
+    wx.showModal({
+      title: '提示',
+      content: '确定要退出登录吗？',
+      success: (res) => {
+        if (res.confirm) {
+          app.globalData.userInfo = null
+          app.globalData.coupleId = null
+          wx.removeStorageSync('userInfo')
+          wx.removeStorageSync('coupleId')
+          wx.redirectTo({ url: '/pages/login/login' })
+        }
+      }
+    })
   },
 
   showAbout() {

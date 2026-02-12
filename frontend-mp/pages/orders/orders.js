@@ -1,11 +1,11 @@
 // pages/orders/orders.js
 const api = require('../../utils/api')
+const app = getApp()
 
 Page({
   data: {
     orders: [],
     loading: true,
-    expandedId: null, // 当前展开的订单ID
     orderItems: {},   // 订单明细缓存 { orderId: items[] }
   },
 
@@ -22,16 +22,27 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadOrders().then(() => wx.stopPullDownRefresh())
+    wx.showNavigationBarLoading()
+    this.loadOrders().then(() => {
+      wx.hideNavigationBarLoading()
+      wx.stopPullDownRefresh()
+    })
   },
 
   async loadOrders() {
+    const coupleId = app.globalData.coupleId
+    if (!coupleId) return
+    
     try {
-      const res = await api.getOrders(1) // couple_id = 1
+      const res = await api.getOrders(coupleId)
       if (res.code === 0) {
         // 确保 orders 是数组
         const orders = Array.isArray(res.data) ? res.data : []
         this.setData({ orders: orders, loading: false })
+        // 默认展开所有订单明细
+        orders.forEach(order => {
+          this.loadOrderItems(order.id)
+        })
       } else {
         this.setData({ orders: [], loading: false })
       }
@@ -41,31 +52,26 @@ Page({
     }
   },
 
-  async toggleDetail(e) {
-    const orderId = e.currentTarget.dataset.id
-    const { expandedId, orderItems } = this.data
-
-    // 点击同一个则收起
-    if (expandedId === orderId) {
-      this.setData({ expandedId: null })
-      return
-    }
-
-    // 展开新的订单
-    this.setData({ expandedId: orderId })
-
-    // 如果没有缓存，加载明细
-    if (!orderItems[orderId]) {
-      try {
-        const res = await api.getOrderItems(orderId)
-        if (res.code === 0) {
-          this.setData({
-            [`orderItems.${orderId}`]: res.data
-          })
-        }
-      } catch (e) {
-        console.error('加载订单明细失败', e)
+  async loadOrderItems(orderId) {
+    const { orderItems } = this.data
+    if (orderItems[orderId]) return // 已加载过
+    
+    try {
+      const res = await api.getOrderItems(orderId)
+      if (res.code === 0 && Array.isArray(res.data)) {
+        this.setData({
+          [`orderItems.${orderId}`]: res.data
+        })
+      } else {
+        this.setData({
+          [`orderItems.${orderId}`]: []
+        })
       }
+    } catch (e) {
+      console.error('加载订单明细失败', e)
+      this.setData({
+        [`orderItems.${orderId}`]: []
+      })
     }
   },
 

@@ -42,6 +42,11 @@
       <text class="menu-text">关于我们</text>
       <text class="menu-arrow">›</text>
     </view>
+    <view class="menu-item logout" bindtap="logout">
+      <view class="menu-icon">🚪</view>
+      <text class="menu-text">退出登录</text>
+      <text class="menu-arrow">›</text>
+    </view>
   </view>
 
   <!-- 底部装饰 -->

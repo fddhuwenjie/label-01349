@@ -1,9 +1,21 @@
 import express from 'express';
 import cors from 'cors';
 import mysql from 'mysql2/promise';
+import crypto from 'crypto';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
+
+// 支付模式: 'mock' 模拟支付, 'production' 真实微信支付
+const PAYMENT_MODE = process.env.PAYMENT_MODE || 'mock';
+
+// 微信支付配置 (生产环境需要配置)
+const WECHAT_PAY_CONFIG = {
+  appId: process.env.WECHAT_APP_ID || '',
+  mchId: process.env.WECHAT_MCH_ID || '',
+  apiKey: process.env.WECHAT_API_KEY || '',
+  notifyUrl: process.env.WECHAT_NOTIFY_URL || '',
+};
 
 // 数据库配置
 const dbConfig = {
@@ -40,6 +52,54 @@ app.use(express.json());
 // 健康检查
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: '情侣点菜服务运行中' });
+});
+
+// 用户登录（通过手机号）
+app.post('/api/login', async (req, res) => {
+  try {
+    const { phone } = req.body;
+    if (!phone) {
+      return res.json({ code: 1, message: '请输入手机号' });
+    }
+    
+    // 查找用户
+    const [users] = await pool.execute(
+      'SELECT * FROM users WHERE phone = ?',
+      [phone]
+    );
+    const user = (users as any[])[0];
+    if (!user) {
+      return res.json({ code: 1, message: '用户不存在，请检查手机号' });
+    }
+    
+    // 查找情侣关系
+    const [couples] = await pool.execute(
+      'SELECT * FROM couples WHERE user1_id = ? OR user2_id = ?',
+      [user.id, user.id]
+    );
+    const couple = (couples as any[])[0];
+    if (!couple) {
+      return res.json({ code: 1, message: '未绑定情侣关系' });
+    }
+    
+    res.json({
+      code: 0,
+      data: {
+        user: {
+          id: user.id,
+          nickname: user.nickname,
+          avatar: user.avatar,
+          phone: user.phone,
+        },
+        couple_id: couple.id,
+        invite_code: couple.invite_code,
+      },
+      message: '登录成功'
+    });
+  } catch (error) {
+    console.error('登录失败:', error);
+    res.status(500).json({ code: 1, message: '服务器错误' });
+  }
 });
 
 // 管理员登录
@@ -188,6 +248,65 @@ app.get('/api/orders/:id/items', async (req, res) => {
     console.error('获取订单明细失败:', error);
     res.status(500).json({ code: 1, message: '获取订单明细失败' });
   }
+});
+
+// 发起支付
+app.post('/api/orders/:id/pay', async (req, res) => {
+  try {
+    const orderId = parseInt(req.params.id, 10);
+    
+    // 获取订单信息
+    const [orders] = await pool.execute(
+      'SELECT * FROM orders WHERE id = ?',
+      [orderId]
+    );
+    const order = (orders as any[])[0];
+    if (!order) {
+      return res.json({ code: 1, message: '订单不存在' });
+    }
+
+    if (PAYMENT_MODE === 'mock') {
+      // 模拟支付模式 - 直接返回成功，前端处理模拟支付
+      res.json({ code: 0, data: { mock: true }, message: '模拟支付模式' });
+    } else {
+      // 真实微信支付 - 生成支付参数
+      // 注意：这里需要接入微信支付API，以下是参数结构示例
+      const nonceStr = crypto.randomBytes(16).toString('hex');
+      const timeStamp = Math.floor(Date.now() / 1000).toString();
+      const outTradeNo = `ORDER_${orderId}_${Date.now()}`;
+      
+      // TODO: 调用微信统一下单API获取prepay_id
+      // 这里需要使用微信支付SDK或手动实现签名和请求
+      // 参考文档: https://pay.weixin.qq.com/wiki/doc/api/wxa/wxa_api.php?chapter=9_1
+      
+      // 以下是返回给前端的支付参数结构（需要真实的prepay_id）
+      const payParams = {
+        timeStamp,
+        nonceStr,
+        package: `prepay_id=PREPAY_ID_HERE`, // 需要替换为真实的prepay_id
+        signType: 'MD5',
+        paySign: '', // 需要计算签名
+      };
+      
+      // 计算签名 (示例)
+      const signStr = `appId=${WECHAT_PAY_CONFIG.appId}&nonceStr=${nonceStr}&package=${payParams.package}&signType=MD5&timeStamp=${timeStamp}&key=${WECHAT_PAY_CONFIG.apiKey}`;
+      payParams.paySign = crypto.createHash('md5').update(signStr).digest('hex').toUpperCase();
+      
+      res.json({ code: 0, data: payParams });
+    }
+  } catch (error) {
+    console.error('发起支付失败:', error);
+    res.status(500).json({ code: 1, message: '发起支付失败' });
+  }
+});
+
+// 微信支付回调通知
+app.post('/api/payment/notify', async (req, res) => {
+  // TODO: 处理微信支付结果通知
+  // 1. 验证签名
+  // 2. 更新订单状态
+  // 3. 返回成功响应给微信
+  res.send('<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>');
 });
 
 // 管理后台 - 获取统计

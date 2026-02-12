@@ -1,0 +1,83 @@
+<!--pages/login/login.wxml-->
+<view class="container">
+  <!-- 背景装饰 -->
+  <view class="bg-decoration">
+    <view class="circle circle-1"></view>
+    <view class="circle circle-2"></view>
+    <view class="circle circle-3"></view>
+  </view>
+
+  <!-- 顶部 Logo -->
+  <view class="header">
+    <view class="logo-wrapper">
+      <view class="logo-bg">
+        <text class="logo">💕</text>
+      </view>
+      <view class="logo-ring"></view>
+    </view>
+    <text class="title">情侣点菜</text>
+    <text class="subtitle">和 TA 一起享受美食时光</text>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="form-card">
+    <view class="input-wrapper">
+      <view class="input-icon">📱</view>
+      <input 
+        class="input" 
+        type="number" 
+        maxlength="11"
+        placeholder="请输入手机号" 
+        placeholder-class="placeholder"
+        value="{{phone}}"
+        bindinput="onPhoneInput"
+      />
+      <view class="input-clear" wx:if="{{phone}}" bindtap="clearPhone">×</view>
+    </view>
+
+    <button class="btn-login {{phone.length === 11 ? 'active' : ''}}" bindtap="login" disabled="{{loading}}">
+      <text wx:if="{{!loading}}">登录</text>
+      <view wx:else class="loading-dots">
+        <view class="dot"></view>
+        <view class="dot"></view>
+        <view class="dot"></view>
+      </view>
+    </button>
+  </view>
+
+  <!-- 快捷登录 -->
+  <view class="quick-section">
+    <view class="divider">
+      <view class="line"></view>
+      <text class="text">快捷登录</text>
+      <view class="line"></view>
+    </view>
+
+    <view class="test-accounts">
+      <view class="account-item" bindtap="useAccount" data-phone="13800138001">
+        <view class="account-avatar">🧑</view>
+        <text class="account-name">小明</text>
+      </view>
+      <view class="account-item" bindtap="useAccount" data-phone="13800138002">
+        <view class="account-avatar">👩</view>
+        <text class="account-name">小红</text>
+      </view>
+      <view class="account-item" bindtap="useAccount" data-phone="13800138003">
+        <view class="account-avatar">👨</view>
+        <text class="account-name">阿杰</text>
+      </view>
+      <view class="account-item" bindtap="useAccount" data-phone="13800138004">
+        <view class="account-avatar">👧</view>
+        <text class="account-name">美美</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部 -->
+  <view class="footer">
+    <text class="footer-text">登录即表示同意</text>
+    <text class="footer-link">《用户协议》</text>
+    <text class="footer-text">和</text>
+    <text class="footer-link">《隐私政策》</text>
+  </view>
+</view>

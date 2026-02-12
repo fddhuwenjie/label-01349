@@ -1,5 +1,6 @@
 // pages/cart/cart.js
 const api = require('../../utils/api')
+const app = getApp()
 
 Page({
   data: {
@@ -62,7 +63,7 @@ Page({
   },
 
   async submit() {
-    const { restaurantId, items } = this.data
+    const { restaurantId, items, total } = this.data
     if (items.length === 0) {
       wx.showToast({ title: '购物车是空的', icon: 'none' })
       return
@@ -77,25 +78,62 @@ Page({
       quantity: i.quantity,
     }))
 
-    wx.showLoading({ title: '提交中' })
+    wx.showLoading({ title: '创建订单中' })
     try {
+      // 1. 创建订单
       const res = await api.createOrder({
-        couple_id: 1,
+        couple_id: app.globalData.coupleId,
         restaurant_id: parseInt(restaurantId),
         table_number: this.data.tableNumber,
         note: this.data.remark,
         items: orderItems,
       })
-      wx.hideLoading()
       
-      if (res.code === 0) {
+      if (res.code !== 0) {
+        wx.hideLoading()
+        wx.showToast({ title: res.message || '下单失败', icon: 'none' })
+        this.setData({ submitting: false })
+        return
+      }
+
+      const orderId = res.data.id
+      const totalAmount = res.data.total_amount
+
+      wx.hideLoading()
+
+      // 2. 发起支付
+      let payResult
+      if (app.globalData.paymentMode === 'mock') {
+        // 模拟支付
+        payResult = await api.mockPayment({ order_id: orderId, total_amount: totalAmount })
+      } else {
+        // 真实微信支付
+        wx.showLoading({ title: '获取支付参数' })
+        try {
+          const payParams = await api.getPaymentParams(orderId)
+          wx.hideLoading()
+          if (payParams.code === 0) {
+            payResult = await api.realPayment(payParams.data)
+          } else {
+            throw new Error(payParams.message || '获取支付参数失败')
+          }
+        } catch (e) {
+          wx.hideLoading()
+          wx.showToast({ title: e.message || '支付失败', icon: 'none' })
+          this.setData({ submitting: false })
+          return
+        }
+      }
+
+      // 3. 处理支付结果
+      if (payResult.success) {
         wx.removeStorageSync(`cart_${restaurantId}`)
-        wx.showToast({ title: '下单成功', icon: 'success' })
+        wx.showToast({ title: '支付成功', icon: 'success' })
         setTimeout(() => {
           wx.switchTab({ url: '/pages/orders/orders' })
         }, 1500)
       } else {
-        wx.showToast({ title: res.message || '下单失败', icon: 'none' })
+        wx.showToast({ title: payResult.message || '支付取消', icon: 'none' })
       }
     } catch (e) {
       wx.hideLoading()
