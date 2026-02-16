@@ -99,7 +99,6 @@ Page({
     }
 
     this.updateCartData(newCart)
-    wx.vibrateShort({ type: 'light' })
   },
 
   // 减少数量
