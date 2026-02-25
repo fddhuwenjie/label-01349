@@ -30,14 +30,28 @@ Page({
   },
 
   async loadOrders() {
-    const coupleId = app.globalData.coupleId
-    if (!coupleId) return
+    // 优先从 globalData 获取，否则从 storage 获取
+    let coupleId = app.globalData.coupleId
+    if (!coupleId) {
+      coupleId = wx.getStorageSync('coupleId')
+      if (coupleId) {
+        app.globalData.coupleId = coupleId
+      }
+    }
+    
+    if (!coupleId) {
+      this.setData({ orders: [], loading: false })
+      return
+    }
     
     try {
       const res = await api.getOrders(coupleId)
       if (res.code === 0) {
-        // 确保 orders 是数组
-        const orders = Array.isArray(res.data) ? res.data : []
+        // 确保 orders 是数组，并格式化时间
+        const orders = (Array.isArray(res.data) ? res.data : []).map(order => ({
+          ...order,
+          created_at_formatted: this.formatTime(order.created_at)
+        }))
         this.setData({ orders: orders, loading: false })
         // 默认展开所有订单明细
         orders.forEach(order => {
@@ -84,5 +98,16 @@ Page({
       cancelled: '已取消',
     }
     return map[status] || status
+  },
+
+  // 格式化时间
+  formatTime(dateStr) {
+    if (!dateStr) return ''
+    const date = new Date(dateStr)
+    const month = date.getMonth() + 1
+    const day = date.getDate()
+    const hour = date.getHours().toString().padStart(2, '0')
+    const minute = date.getMinutes().toString().padStart(2, '0')
+    return `${month}月${day}日 ${hour}:${minute}`
   },
 })

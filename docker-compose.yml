@@ -1,6 +1,7 @@
 services:
   mysql:
     image: mariadb:10.11
+    platform: linux/arm64
     container_name: couple-order-mysql
     restart: unless-stopped
     environment:

@@ -18,7 +18,7 @@
         </view>
         <view class="order-info">
           <text class="amount">¥{{item.total_amount}}</text>
-          <text class="time">{{item.created_at}}</text>
+          <text class="time">{{item.created_at_formatted}}</text>
         </view>
       </view>
       

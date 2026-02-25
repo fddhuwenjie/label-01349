@@ -80,9 +80,28 @@ Page({
 
     wx.showLoading({ title: '创建订单中' })
     try {
+      // 优先从 globalData 获取，否则从 storage 获取
+      let coupleId = app.globalData.coupleId
+      if (!coupleId) {
+        coupleId = wx.getStorageSync('coupleId')
+        if (coupleId) {
+          app.globalData.coupleId = coupleId
+        }
+      }
+      
+      if (!coupleId) {
+        wx.hideLoading()
+        wx.showToast({ title: '请先登录', icon: 'none' })
+        setTimeout(() => {
+          wx.redirectTo({ url: '/pages/login/login' })
+        }, 1500)
+        this.setData({ submitting: false })
+        return
+      }
+
       // 1. 创建订单
       const res = await api.createOrder({
-        couple_id: app.globalData.coupleId,
+        couple_id: coupleId,
         restaurant_id: parseInt(restaurantId),
         table_number: this.data.tableNumber,
         note: this.data.remark,

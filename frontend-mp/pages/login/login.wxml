@@ -45,34 +45,6 @@
     </button>
   </view>
 
-  <!-- 快捷登录 -->
-  <view class="quick-section">
-    <view class="divider">
-      <view class="line"></view>
-      <text class="text">快捷登录</text>
-      <view class="line"></view>
-    </view>
-
-    <view class="test-accounts">
-      <view class="account-item" bindtap="useAccount" data-phone="13800138001">
-        <view class="account-avatar">🧑</view>
-        <text class="account-name">小明</text>
-      </view>
-      <view class="account-item" bindtap="useAccount" data-phone="13800138002">
-        <view class="account-avatar">👩</view>
-        <text class="account-name">小红</text>
-      </view>
-      <view class="account-item" bindtap="useAccount" data-phone="13800138003">
-        <view class="account-avatar">👨</view>
-        <text class="account-name">阿杰</text>
-      </view>
-      <view class="account-item" bindtap="useAccount" data-phone="13800138004">
-        <view class="account-avatar">👧</view>
-        <text class="account-name">美美</text>
-      </view>
-    </view>
-  </view>
-
   <!-- 底部 -->
   <view class="footer">
     <text class="footer-text">登录即表示同意</text>

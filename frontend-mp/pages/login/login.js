@@ -48,11 +48,4 @@ Page({
     }
     this.setData({ loading: false })
   },
-
-  // 使用测试账号快速登录
-  useAccount(e) {
-    const phone = e.currentTarget.dataset.phone
-    this.setData({ phone })
-    this.login()
-  },
 })

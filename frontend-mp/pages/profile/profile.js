@@ -41,7 +41,14 @@ Page({
   },
 
   async loadStats() {
-    const coupleId = app.globalData.coupleId
+    // 优先从 globalData 获取，否则从 storage 获取
+    let coupleId = app.globalData.coupleId
+    if (!coupleId) {
+      coupleId = wx.getStorageSync('coupleId')
+      if (coupleId) {
+        app.globalData.coupleId = coupleId
+      }
+    }
     if (!coupleId) return
     
     try {
