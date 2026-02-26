@@ -50,9 +50,29 @@ Page({
   },
 
   // 微信一键登录（演示模式：使用测试账号）
-  wxLogin() {
-    // 模拟微信登录，使用测试账号
-    this.setData({ phone: '13800138001' })
-    this.login()
+  async wxLogin() {
+    if (this.data.loading) return
+    this.setData({ loading: true })
+
+    try {
+      const res = await api.login('13800138001')
+      if (res.code === 0) {
+        app.globalData.userInfo = res.data.user
+        app.globalData.coupleId = res.data.couple_id
+        wx.setStorageSync('userInfo', res.data.user)
+        wx.setStorageSync('coupleId', res.data.couple_id)
+        wx.setStorageSync('inviteCode', res.data.invite_code)
+        
+        wx.showToast({ title: '登录成功', icon: 'success' })
+        setTimeout(() => {
+          wx.switchTab({ url: '/pages/index/index' })
+        }, 1500)
+      } else {
+        wx.showToast({ title: res.message || '登录失败', icon: 'none' })
+      }
+    } catch (e) {
+      wx.showToast({ title: '网络错误', icon: 'none' })
+    }
+    this.setData({ loading: false })
   },
 })
