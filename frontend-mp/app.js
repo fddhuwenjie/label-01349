@@ -4,6 +4,8 @@ App({
     apiBase: 'http://localhost:3001',
     // 支付模式: 'mock' 模拟支付, 'production' 真实微信支付
     paymentMode: 'mock',
+    // 登录模式: 'mock' 模拟登录(测试账号), 'production' 真实微信登录
+    loginMode: 'mock',
     // 用户信息
     userInfo: null,
     coupleId: null,

@@ -299,3 +299,65 @@ globalData: {
 |------|--------|------|
 | 模拟支付 | `mock` | 弹窗确认，无真实扣款，适合开发测试 |
 | 真实支付 | `production` | 调用微信支付，真实扣款，需完整配置 |
+
+---
+
+## 登录功能说明
+
+### ⚠️ 当前为模拟登录模式
+
+本项目默认使用**模拟登录**，点击「微信一键登录」会自动使用测试账号（13800138001）登录，方便开发测试。
+
+### 切换到真实微信登录
+
+如需接入真实微信手机号登录，请按以下步骤配置：
+
+#### 1. 前置条件
+
+- 已注册微信小程序并完成认证（个人小程序无法使用手机号快速验证）
+- 小程序已开通「获取手机号」能力
+
+#### 2. 修改小程序配置
+
+修改 `frontend-mp/app.js`：
+
+```javascript
+globalData: {
+  apiBase: 'https://你的后端域名',
+  loginMode: 'production',  // 改为 production
+}
+```
+
+#### 3. 后端添加手机号解密接口
+
+需要在后端添加 `/api/wx-phone-login` 接口，用于解密微信返回的手机号：
+
+```typescript
+// backend/src/routes/user.ts
+router.post('/wx-phone-login', async (req, res) => {
+  const { code } = req.body;
+  
+  // 1. 调用微信接口获取 access_token
+  // 2. 使用 access_token + code 调用 phonenumber.getPhoneNumber 接口
+  // 3. 获取解密后的手机号
+  // 4. 使用手机号查询或创建用户
+  // 5. 返回登录信息
+});
+```
+
+参考文档：[微信小程序获取手机号](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html)
+
+#### 4. 前端 API 添加
+
+在 `frontend-mp/utils/api.js` 中添加：
+
+```javascript
+wxPhoneLogin: (code) => request('/api/wx-phone-login', { method: 'POST', data: { code } }),
+```
+
+### 登录模式对比
+
+| 模式 | 配置值 | 说明 |
+|------|--------|------|
+| 模拟登录 | `mock` | 使用测试账号自动登录，适合开发测试 |
+| 真实登录 | `production` | 调用微信手机号接口，需完整配置 |
