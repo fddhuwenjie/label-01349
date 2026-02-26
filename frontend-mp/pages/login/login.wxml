@@ -52,19 +52,9 @@
       <text class="text">或</text>
       <view class="line"></view>
     </view>
-    <!-- 模拟登录模式 -->
-    <button class="btn-wx-login" wx:if="{{loginMode === 'mock'}}" bindtap="wxLogin">
-      <view class="wx-icon-wrap">
-        <view class="wx-icon-svg"></view>
-      </view>
+    <button class="btn-wx-login" bindtap="wxLogin">
+      <image class="wx-icon" src="https://res.wx.qq.com/wxdoc/dist/assets/img/icon-wechat.svg" mode="aspectFit"></image>
       <text>微信一键登录</text>
-    </button>
-    <!-- 真实登录模式 -->
-    <button class="btn-wx-login" wx:else open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">
-      <view class="wx-icon-wrap">
-        <view class="wx-icon-svg"></view>
-      </view>
-      <text>微信手机号登录</text>
     </button>
     <text class="mock-tip" wx:if="{{loginMode === 'mock'}}">（演示模式：将使用测试账号登录）</text>
   </view>
