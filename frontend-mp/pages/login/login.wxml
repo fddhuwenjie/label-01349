@@ -52,10 +52,11 @@
       <text class="text">或</text>
       <view class="line"></view>
     </view>
-    <button class="btn-wx-login" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">
+    <button class="btn-wx-login" bindtap="wxLogin">
       <text class="wx-icon">📱</text>
-      <text>微信手机号快捷登录</text>
+      <text>微信一键登录</text>
     </button>
+    <text class="mock-tip">（演示模式：将使用测试账号登录）</text>
   </view>
 
   <!-- 底部 -->
