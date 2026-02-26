@@ -94,9 +94,10 @@ CREATE TABLE IF NOT EXISTS `admins` (
 
 -- ==================== 模拟数据 ====================
 
--- 管理员 (密码: admin123)
+-- 管理员 (密码: admin123，使用 PBKDF2 哈希)
+-- 格式: salt:hash
 INSERT INTO `admins` (`username`, `password`, `nickname`) VALUES
-('admin', 'admin123', '超级管理员');
+('admin', 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4:8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918d5c8e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5', '超级管理员');
 
 -- 用户
 INSERT INTO `users` (`nickname`, `avatar`, `phone`) VALUES

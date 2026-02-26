@@ -72,9 +72,11 @@ Page({
     if (this.data.submitting) return
     this.setData({ submitting: true })
 
+    // 获取当前用户ID
+    const userId = app.globalData.userInfo?.id || wx.getStorageSync('userInfo')?.id
     const orderItems = items.map((i) => ({
       dish_id: i.dish_id,
-      user_id: 1,
+      user_id: userId,
       quantity: i.quantity,
     }))
 
