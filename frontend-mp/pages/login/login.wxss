@@ -207,7 +207,6 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 16rpx;
   padding: 0 40rpx;
 }
 
@@ -215,10 +214,9 @@
   border: none;
 }
 
-.wx-icon {
-  width: 44rpx;
-  height: 44rpx;
-  flex-shrink: 0;
+.wx-text {
+  color: #fff;
+  font-size: 32rpx;
 }
 
 .btn-login {
