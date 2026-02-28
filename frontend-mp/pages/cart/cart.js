@@ -1,5 +1,6 @@
 // pages/cart/cart.js
 const api = require('../../utils/api')
+const config = require('../../config')
 const app = getApp()
 
 Page({
@@ -37,7 +38,7 @@ Page({
   },
 
   updateTotal() {
-    const total = this.data.items.reduce((s, i) => s + i.price * i.quantity, 0).toFixed(2)
+    const total = this.data.items.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
     this.setData({ total })
     wx.setStorageSync(`cart_${this.data.restaurantId}`, this.data.items)
   },
@@ -73,7 +74,7 @@ Page({
     this.setData({ submitting: true })
 
     // 获取当前用户ID
-    const userId = app.globalData.userInfo?.id || wx.getStorageSync('userInfo')?.id
+    const userId = app.globalData.userInfo?.id || wx.getStorageSync('userInfo')?.id || config.mockUser.userId
     const orderItems = items.map((i) => ({
       dish_id: i.dish_id,
       user_id: userId,
@@ -91,6 +92,10 @@ Page({
         }
       }
       
+      if (!coupleId) {
+        coupleId = config.mockUser.coupleId
+      }
+
       if (!coupleId) {
         wx.hideLoading()
         wx.showToast({ title: '请先登录', icon: 'none' })

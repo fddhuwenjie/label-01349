@@ -29,10 +29,59 @@
   color: #999;
 }
 
-.loading {
-  text-align: center;
-  padding: 100rpx;
-  color: #999;
+/* 骨架屏 */
+.skeleton-list {
+  padding: 0 40rpx 40rpx;
+}
+
+.skeleton-card {
+  background: #fff;
+  border-radius: 32rpx;
+  overflow: hidden;
+  margin-bottom: 32rpx;
+}
+
+.skeleton-cover {
+  height: 320rpx;
+  background: #eee;
+}
+
+.skeleton-info {
+  padding: 40rpx;
+}
+
+.skeleton-title {
+  height: 36rpx;
+  width: 50%;
+  background: #eee;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.skeleton-desc {
+  height: 28rpx;
+  width: 80%;
+  background: #eee;
+  border-radius: 8rpx;
+}
+
+@keyframes skeletonShimmer {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+.skeleton-animate {
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+}
+
+/* 餐厅卡片点击反馈 */
+.restaurant-card {
+  transition: transform 0.2s ease;
+}
+
+.restaurant-card:active {
+  transform: scale(0.97);
 }
 
 .restaurant-list {
@@ -45,6 +94,11 @@
   overflow: hidden;
   margin-bottom: 32rpx;
   box-shadow: 0 16rpx 64rpx rgba(233, 30, 99, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.restaurant-card:active {
+  transform: scale(0.97);
 }
 
 .cover-wrap {

@@ -1,8 +1,10 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { createOrder, getOrdersByCoupleId, getOrderById, getOrderItems } from '../services/orderService';
 import { success, error, serverError, ErrorCode } from '../utils/response';
 import { generateNonce } from '../utils/crypto';
+import { validateCreateOrder, validateIdParam, validateCoupleIdQuery } from '../middleware/validate';
+import { logger } from '../utils/logger';
 
 const router = Router();
 
@@ -14,30 +16,20 @@ const WECHAT_PAY_CONFIG = {
   notifyUrl: process.env.WECHAT_NOTIFY_URL || '',
 };
 
-// 创建订单
-router.post('/', async (req, res) => {
+router.post('/', validateCreateOrder, async (req: Request, res: Response) => {
   try {
     const { couple_id, restaurant_id, items, note, table_number } = req.body;
-    
-    if (!couple_id || !restaurant_id || !items || !Array.isArray(items) || items.length === 0) {
-      return error(res, ErrorCode.PARAM_ERROR, '订单参数不完整');
-    }
-    
     const result = await createOrder(couple_id, restaurant_id, items, note, table_number);
+    logger.info('ORDER', '订单创建成功', { orderId: result.id, coupleId: couple_id, restaurantId: restaurant_id, itemCount: items.length });
     success(res, result, '下单成功');
   } catch (err) {
     serverError(res, err as Error, '创建订单');
   }
 });
 
-// 获取订单列表
-router.get('/', async (req, res) => {
+router.get('/', validateCoupleIdQuery, async (req: Request, res: Response) => {
   try {
     const coupleId = parseInt(req.query.couple_id as string, 10);
-    if (isNaN(coupleId)) {
-      return error(res, ErrorCode.PARAM_ERROR, '缺少couple_id参数');
-    }
-    
     const orders = await getOrdersByCoupleId(coupleId);
     success(res, orders);
   } catch (err) {
@@ -45,14 +37,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-// 获取订单明细
-router.get('/:id/items', async (req, res) => {
+router.get('/:id/items', validateIdParam, async (req: Request, res: Response) => {
   try {
     const orderId = parseInt(req.params.id, 10);
-    if (isNaN(orderId)) {
-      return error(res, ErrorCode.PARAM_ERROR, '无效的订单ID');
-    }
-    
     const items = await getOrderItems(orderId);
     success(res, items);
   } catch (err) {
@@ -60,20 +47,16 @@ router.get('/:id/items', async (req, res) => {
   }
 });
 
-// 发起支付
-router.post('/:id/pay', async (req, res) => {
+router.post('/:id/pay', validateIdParam, async (req: Request, res: Response) => {
   try {
     const orderId = parseInt(req.params.id, 10);
-    if (isNaN(orderId)) {
-      return error(res, ErrorCode.PARAM_ERROR, '无效的订单ID');
-    }
-    
     const order = await getOrderById(orderId);
     if (!order) {
       return error(res, ErrorCode.ORDER_NOT_FOUND);
     }
 
     if (PAYMENT_MODE === 'mock') {
+      logger.info('PAYMENT', '模拟支付', { orderId });
       success(res, { mock: true }, '模拟支付模式');
     } else {
       const nonceStr = generateNonce();
@@ -90,6 +73,7 @@ router.post('/:id/pay', async (req, res) => {
       const signStr = `appId=${WECHAT_PAY_CONFIG.appId}&nonceStr=${nonceStr}&package=${payParams.package}&signType=MD5&timeStamp=${timeStamp}&key=${WECHAT_PAY_CONFIG.apiKey}`;
       payParams.paySign = crypto.createHash('md5').update(signStr).digest('hex').toUpperCase();
       
+      logger.info('PAYMENT', '发起微信支付', { orderId });
       success(res, payParams);
     }
   } catch (err) {

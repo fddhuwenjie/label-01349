@@ -1,6 +1,6 @@
 import { Response } from 'express';
+import { logger } from './logger';
 
-// 业务错误码定义
 export enum ErrorCode {
   SUCCESS = 0,
   PARAM_ERROR = 1001,
@@ -12,7 +12,6 @@ export enum ErrorCode {
   SERVER_ERROR = 5000,
 }
 
-// 错误信息映射
 const ErrorMessages: Record<ErrorCode, string> = {
   [ErrorCode.SUCCESS]: '成功',
   [ErrorCode.PARAM_ERROR]: '参数错误',
@@ -29,11 +28,13 @@ export function success(res: Response, data: any = null, message = '成功') {
 }
 
 export function error(res: Response, code: ErrorCode, message?: string) {
-  res.json({ code, message: message || ErrorMessages[code] });
+  const msg = message || ErrorMessages[code];
+  logger.warn('BUSINESS', msg, { code });
+  res.json({ code, message: msg });
 }
 
 export function serverError(res: Response, err: Error, context: string) {
-  console.error(`[${context}] 错误:`, err.message, err.stack);
+  logger.error('SERVICE', `[${context}] ${err.message}`, { stack: err.stack });
   res.status(500).json({ 
     code: ErrorCode.SERVER_ERROR, 
     message: '服务器内部错误，请稍后重试' 

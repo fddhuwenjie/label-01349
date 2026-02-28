@@ -1,5 +1,6 @@
 // pages/orders/orders.js
 const api = require('../../utils/api')
+const config = require('../../config')
 const app = getApp()
 
 Page({
@@ -39,6 +40,10 @@ Page({
       }
     }
     
+    if (!coupleId) {
+      coupleId = config.mockUser.coupleId
+    }
+
     if (!coupleId) {
       this.setData({ orders: [], loading: false })
       return

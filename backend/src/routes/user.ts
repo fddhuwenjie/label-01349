@@ -1,16 +1,14 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { findUserByPhone, findCoupleByUserId } from '../services/userService';
 import { success, error, serverError, ErrorCode } from '../utils/response';
+import { validateLogin } from '../middleware/validate';
+import { logger } from '../utils/logger';
 
 const router = Router();
 
-// 用户登录（通过手机号）
-router.post('/login', async (req, res) => {
+router.post('/login', validateLogin, async (req: Request, res: Response) => {
   try {
     const { phone } = req.body;
-    if (!phone) {
-      return error(res, ErrorCode.PARAM_ERROR, '请输入手机号');
-    }
     
     const user = await findUserByPhone(phone);
     if (!user) {
@@ -21,6 +19,8 @@ router.post('/login', async (req, res) => {
     if (!couple) {
       return error(res, ErrorCode.COUPLE_NOT_FOUND);
     }
+
+    logger.info('AUTH', `用户登录成功: ${user.nickname}`, { userId: user.id, coupleId: couple.id });
     
     success(res, {
       user: {

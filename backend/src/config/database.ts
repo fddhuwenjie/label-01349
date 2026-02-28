@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise';
+import { logger } from '../utils/logger';
 
 const dbConfig = {
   host: process.env.MYSQL_HOST || 'localhost',
@@ -20,9 +21,9 @@ export async function initDb(): Promise<void> {
     });
     const conn = await pool.getConnection();
     conn.release();
-    console.log('✅ 数据库连接成功');
-  } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    logger.info('DATABASE', '数据库连接成功', { host: dbConfig.host, database: dbConfig.database });
+  } catch (err: any) {
+    logger.error('DATABASE', '数据库连接失败', { error: err.message });
     setTimeout(initDb, 3000);
   }
 }

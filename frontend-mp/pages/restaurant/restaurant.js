@@ -99,6 +99,8 @@ Page({
     }
 
     this.updateCartData(newCart)
+    wx.vibrateShort({ type: 'light' })
+    wx.showToast({ title: `已加入 ${dish.name}`, icon: 'none', duration: 1000 })
   },
 
   // 减少数量

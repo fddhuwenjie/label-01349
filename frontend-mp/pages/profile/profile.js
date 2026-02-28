@@ -1,12 +1,12 @@
 // pages/profile/profile.js
 const api = require('../../utils/api')
 const app = getApp()
+const config = require('../../config')
 
 Page({
   data: {
     userInfo: {
       nickname: '',
-      avatar: '',
       coupleCode: '',
     },
     stats: {
@@ -16,7 +16,7 @@ Page({
   },
 
   onLoad() {
-    this.loadUserInfo()
+    this.initUserInfo()
     this.loadStats()
   },
 
@@ -24,34 +24,27 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 2 })
     }
-    this.loadUserInfo()
     this.loadStats()
   },
 
-  loadUserInfo() {
-    const userInfo = app.globalData.userInfo
-    const inviteCode = wx.getStorageSync('inviteCode') || 'LOVE2024'
-    if (userInfo) {
+  initUserInfo() {
+    const globalUser = app.globalData.userInfo
+    if (globalUser) {
       this.setData({
-        'userInfo.nickname': userInfo.nickname,
-        'userInfo.avatar': userInfo.avatar,
-        'userInfo.coupleCode': inviteCode,
+        'userInfo.nickname': globalUser.nickname,
+        'userInfo.coupleCode': globalUser.invite_code || config.mockUser.coupleCode,
+      })
+    } else {
+      this.setData({
+        'userInfo.nickname': config.mockUser.nickname,
+        'userInfo.coupleCode': config.mockUser.coupleCode,
       })
     }
   },
 
   async loadStats() {
-    // 优先从 globalData 获取，否则从 storage 获取
-    let coupleId = app.globalData.coupleId
-    if (!coupleId) {
-      coupleId = wx.getStorageSync('coupleId')
-      if (coupleId) {
-        app.globalData.coupleId = coupleId
-      }
-    }
-    if (!coupleId) return
-    
     try {
+      const coupleId = app.globalData.coupleId || config.mockUser.coupleId
       const res = await api.getOrders(coupleId)
       if (res.code === 0 && res.data) {
         const orders = res.data
@@ -77,22 +70,6 @@ Page({
 
   goOrders() {
     wx.switchTab({ url: '/pages/orders/orders' })
-  },
-
-  logout() {
-    wx.showModal({
-      title: '提示',
-      content: '确定要退出登录吗？',
-      success: (res) => {
-        if (res.confirm) {
-          app.globalData.userInfo = null
-          app.globalData.coupleId = null
-          wx.removeStorageSync('userInfo')
-          wx.removeStorageSync('coupleId')
-          wx.redirectTo({ url: '/pages/login/login' })
-        }
-      }
-    })
   },
 
   showAbout() {

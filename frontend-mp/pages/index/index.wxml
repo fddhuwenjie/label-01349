@@ -6,8 +6,15 @@
     <text class="subtitle">一起点，更甜蜜</text>
   </view>
 
-  <view class="loading" wx:if="{{loading}}">
-    <text>加载中...</text>
+  <!-- 骨架屏加载状态 -->
+  <view class="skeleton-list" wx:if="{{loading}}">
+    <view class="skeleton-card" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="skeleton-cover skeleton-animate"></view>
+      <view class="skeleton-info">
+        <view class="skeleton-title skeleton-animate"></view>
+        <view class="skeleton-desc skeleton-animate"></view>
+      </view>
+    </view>
   </view>
 
   <view class="restaurant-list" wx:else>
