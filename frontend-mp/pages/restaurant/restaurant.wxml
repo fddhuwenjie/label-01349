@@ -1,5 +1,13 @@
 <!--pages/restaurant/restaurant.wxml-->
 
+<!-- 飞入购物车动画小球 -->
+<view 
+  wx:for="{{flyBalls}}" 
+  wx:key="id"
+  class="fly-ball {{item.animating ? 'fly-ball-end' : ''}}"
+  style="left:{{item.animating ? item.endX : item.startX}}px; top:{{item.animating ? item.endY : item.startY}}px;"
+></view>
+
 <!-- 选择桌号弹窗 -->
 <view class="table-modal" wx:if="{{showTableModal && restaurant}}">
   <view class="table-modal-content">
@@ -82,7 +90,7 @@
 <!-- 底部购物车栏 -->
 <view class="cart-bar" wx:if="{{restaurant && !showTableModal}}">
   <view class="cart-left" bindtap="toggleCartPopup">
-    <view class="cart-icon-wrapper {{cartTotalCount > 0 ? 'has-items' : ''}}">
+    <view class="cart-icon-wrapper {{cartTotalCount > 0 ? 'has-items' : ''}} {{cartBounce ? 'bounce' : ''}}">
       <text class="cart-icon">🛒</text>
       <view class="cart-badge" wx:if="{{cartTotalCount > 0}}">{{cartTotalCount}}</view>
     </view>
