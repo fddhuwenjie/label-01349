@@ -42,7 +42,6 @@ describe('UserService', () => {
   describe('findOrCreateUser', () => {
     it('should return existing user', async () => {
       const mockUser = { id: 1, phone: '13800000000' };
-      // First call for findUserByPhone
       mockExecute.mockResolvedValueOnce([[mockUser], []]);
 
       const result = await findOrCreateUser('13800000000');
@@ -50,11 +49,8 @@ describe('UserService', () => {
     });
 
     it('should create new user if not exists', async () => {
-      // First call for findUserByPhone (not found)
       mockExecute.mockResolvedValueOnce([[], []]);
-      // Second call for INSERT
       mockExecute.mockResolvedValueOnce([{ insertId: 2 }, []]);
-      // Third call for findUserById
       const newUser = { id: 2, phone: '13800000000', nickname: '随机昵称' };
       mockExecute.mockResolvedValueOnce([[newUser], []]);
 
@@ -68,16 +64,16 @@ describe('UserService', () => {
   describe('createInviteCode', () => {
     it('should return existing code if user already has couple', async () => {
       const mockCouple = { id: 1, invite_code: 'ABCD', user1_id: 1 };
-      mockExecute.mockResolvedValueOnce([[mockCouple], []]); // findAnyCoupleByUserId
+      mockExecute.mockResolvedValueOnce([[mockCouple], []]);
 
       const result = await createInviteCode(1);
       expect(result).toEqual({ invite_code: 'ABCD', couple_id: 1 });
     });
 
     it('should create new code if user has no couple', async () => {
-      mockExecute.mockResolvedValueOnce([[], []]); // findAnyCoupleByUserId
-      mockExecute.mockResolvedValueOnce([[], []]); // check duplicate code
-      mockExecute.mockResolvedValueOnce([{ insertId: 10 }, []]); // INSERT couple
+      mockExecute.mockResolvedValueOnce([[], []]);
+      mockExecute.mockResolvedValueOnce([[], []]);
+      mockExecute.mockResolvedValueOnce([{ insertId: 10 }, []]);
       
       const result = await createInviteCode(1);
       expect(result.couple_id).toBe(10);
@@ -87,36 +83,35 @@ describe('UserService', () => {
 
   describe('bindByInviteCode', () => {
     it('should return null if code not found', async () => {
-        mockExecute.mockResolvedValueOnce([[], []]); 
-        
-        const result = await bindByInviteCode(1, 'INVALID');
-        expect(result).toBeNull();
+      mockExecute.mockResolvedValueOnce([[], []]);
+      
+      const result = await bindByInviteCode(1, 'INVALID');
+      expect(result).toBeNull();
     });
 
     it('should return null if binding self', async () => {
-        const mockCouple = { id: 1, user1_id: 1, status: 'pending' };
-        mockExecute.mockResolvedValueOnce([[mockCouple], []]); 
-        
-        const result = await bindByInviteCode(1, 'CODE');
-        expect(result).toBeNull();
+      const mockCouple = { id: 1, user1_id: 1, status: 'pending' };
+      mockExecute.mockResolvedValueOnce([[mockCouple], []]);
+      
+      const result = await bindByInviteCode(1, 'CODE');
+      expect(result).toBeNull();
     });
 
     it('should return null if already active', async () => {
-        const mockCouple = { id: 1, user1_id: 2, status: 'active' };
-        mockExecute.mockResolvedValueOnce([[mockCouple], []]); 
-        
-        const result = await bindByInviteCode(1, 'CODE');
-        expect(result).toBeNull();
+      const mockCouple = { id: 1, user1_id: 2, status: 'active' };
+      mockExecute.mockResolvedValueOnce([[mockCouple], []]);
+      
+      const result = await bindByInviteCode(1, 'CODE');
+      expect(result).toBeNull();
     });
 
     it('should succeed when valid', async () => {
-        const mockCouple = { id: 1, user1_id: 2, status: 'pending' };
-        mockExecute.mockResolvedValueOnce([[mockCouple], []]);
-        // UPDATE couple
-        mockExecute.mockResolvedValueOnce([{ affectedRows: 1 }, []]);
+      const mockCouple = { id: 1, user1_id: 2, status: 'pending' };
+      mockExecute.mockResolvedValueOnce([[mockCouple], []]);
+      mockExecute.mockResolvedValueOnce([{ affectedRows: 1 }, []]);
 
-        const result = await bindByInviteCode(1, 'CODE');
-        expect(result).toEqual({ couple_id: 1 });
+      const result = await bindByInviteCode(1, 'CODE');
+      expect(result).toEqual({ couple_id: 1 });
     });
   });
 });
