@@ -282,6 +282,45 @@ cd backend && npm run test:api
 
 ---
 
+## API 文档
+
+详细的 API 接口文档请参阅：[docs/API.md](docs/API.md)
+
+包含所有接口的请求参数、响应格式、错误码说明。
+
+---
+
+## 单元测试
+
+项目包含完整的单元测试，使用 Jest 测试框架。
+
+### 运行测试
+
+```bash
+cd backend
+
+# 运行所有测试
+npm test
+
+# 运行测试并查看覆盖率报告
+npm run test:coverage
+```
+
+### 测试覆盖率
+
+当前测试覆盖率约 **80%**，核心业务模块覆盖情况：
+
+| 模块 | 覆盖率 |
+|------|--------|
+| orderService | 100% |
+| restaurantService | 100% |
+| cartService | 100% |
+| userService | 74% |
+
+测试文件位于 `backend/src/services/__tests__/` 目录。
+
+---
+
 ## Mock 功能声明
 
 本项目作为演示交付，以下功能采用 **模拟实现（Mock）**，已预留真实接入方案：

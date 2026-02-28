@@ -6,6 +6,7 @@ Page({
   data: {
     userInfo: {
       nickname: '',
+      avatar: '',
       coupleCode: '',
       userId: null,
     },
@@ -17,6 +18,8 @@ Page({
     hasBound: false,
     showBindModal: false,
     bindCode: '',
+    showEditModal: false,
+    editNickname: '',
   },
 
   onLoad() {
@@ -37,12 +40,14 @@ Page({
     if (globalUser) {
       this.setData({
         'userInfo.nickname': globalUser.nickname,
+        'userInfo.avatar': globalUser.avatar || '',
         'userInfo.coupleCode': globalUser.invite_code || '',
         'userInfo.userId': globalUser.id,
       })
     } else if (!app.isLoggedIn()) {
       this.setData({
         'userInfo.nickname': '未登录',
+        'userInfo.avatar': '',
         'userInfo.coupleCode': '',
         'userInfo.userId': null,
       })
@@ -181,6 +186,78 @@ Page({
   },
 
   stopPropagation() {},
+
+  // 显示编辑资料弹窗
+  showEditProfile() {
+    if (!app.isLoggedIn()) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
+      return
+    }
+    this.setData({
+      showEditModal: true,
+      editNickname: this.data.userInfo.nickname,
+    })
+  },
+
+  hideEditModal() {
+    this.setData({ showEditModal: false })
+  },
+
+  onEditNicknameInput(e) {
+    this.setData({ editNickname: e.detail.value })
+  },
+
+  // 选择头像
+  async chooseAvatar() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success: (res) => {
+        const tempFilePath = res.tempFiles[0].tempFilePath
+        // 这里可以上传到服务器，目前先用本地路径演示
+        this.setData({ 'userInfo.avatar': tempFilePath })
+        wx.showToast({ title: '头像已选择', icon: 'success' })
+      }
+    })
+  },
+
+  // 保存资料
+  async saveProfile() {
+    const nickname = this.data.editNickname.trim()
+    if (!nickname) {
+      wx.showToast({ title: '昵称不能为空', icon: 'none' })
+      return
+    }
+    if (nickname.length > 20) {
+      wx.showToast({ title: '昵称最多20个字符', icon: 'none' })
+      return
+    }
+
+    try {
+      wx.showLoading({ title: '保存中' })
+      const res = await api.updateProfile({ nickname })
+      wx.hideLoading()
+
+      if (res.code === 0 && res.data) {
+        // 更新本地和全局数据
+        this.setData({
+          'userInfo.nickname': res.data.nickname,
+          showEditModal: false,
+        })
+        app.globalData.userInfo.nickname = res.data.nickname
+        wx.setStorageSync('userInfo', app.globalData.userInfo)
+        wx.showToast({ title: '保存成功', icon: 'success' })
+      } else {
+        wx.showToast({ title: res.message || '保存失败', icon: 'none' })
+      }
+    } catch (e) {
+      wx.hideLoading()
+      if (e.statusCode !== 401) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+      }
+    }
+  },
 
   logout() {
     wx.showModal({

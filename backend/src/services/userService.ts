@@ -154,3 +154,36 @@ export async function getCoupleInfo(coupleId: number, meUserId: number): Promise
     me: { id: me.id, nickname: me.nickname, avatar: me.avatar },
   };
 }
+
+/**
+ * 更新用户资料（昵称、头像）
+ */
+export async function updateUserProfile(
+  userId: number,
+  data: { nickname?: string; avatar?: string }
+): Promise<User | null> {
+  const pool = getPool();
+  const updates: string[] = [];
+  const values: any[] = [];
+
+  if (data.nickname !== undefined && data.nickname.trim()) {
+    updates.push('nickname = ?');
+    values.push(data.nickname.trim().slice(0, 20)); // 限制昵称长度
+  }
+  if (data.avatar !== undefined) {
+    updates.push('avatar = ?');
+    values.push(data.avatar);
+  }
+
+  if (updates.length === 0) {
+    return findUserById(userId);
+  }
+
+  values.push(userId);
+  await pool.execute(
+    `UPDATE users SET ${updates.join(', ')} WHERE id = ?`,
+    values
+  );
+
+  return findUserById(userId);
+}

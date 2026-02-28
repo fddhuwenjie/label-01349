@@ -14,6 +14,7 @@ backend/yarn-error.log*
 backend/dist/
 backend/build/
 backend/.env
+backend/coverage/
 
 # ==================== 微信小程序 frontend-mp ====================
 frontend-mp/node_modules/

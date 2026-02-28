@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { findOrCreateUser, findCoupleByUserId, createInviteCode, bindByInviteCode, getCoupleInfo } from '../services/userService';
+import { findOrCreateUser, findCoupleByUserId, createInviteCode, bindByInviteCode, getCoupleInfo, updateUserProfile, findUserById } from '../services/userService';
 import { generateVerificationCode, verifyCode } from '../services/smsService';
 import { success, error, serverError, ErrorCode } from '../utils/response';
 import { logger } from '../utils/logger';
@@ -163,6 +163,64 @@ router.get('/couple/info', authWithCouple, async (req: Request, res: Response) =
     success(res, info);
   } catch (err) {
     serverError(res, err as Error, '获取情侣信息');
+  }
+});
+
+// 获取当前用户信息
+router.get('/profile', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = req.auth!.userId;
+    const user = await findUserById(userId);
+    if (!user) {
+      return error(res, ErrorCode.NOT_FOUND, '用户不存在');
+    }
+    success(res, {
+      id: user.id,
+      nickname: user.nickname,
+      avatar: user.avatar,
+      phone: user.phone,
+    });
+  } catch (err) {
+    serverError(res, err as Error, '获取用户信息');
+  }
+});
+
+// 更新用户资料（昵称、头像）
+const validateUpdateProfile = [
+  body('nickname')
+    .optional()
+    .isString().withMessage('昵称必须是字符串')
+    .isLength({ min: 1, max: 20 }).withMessage('昵称长度1-20个字符'),
+  body('avatar')
+    .optional()
+    .isString().withMessage('头像必须是字符串'),
+  handleValidation,
+];
+
+router.put('/profile', authRequired, validateUpdateProfile, async (req: Request, res: Response) => {
+  try {
+    const userId = req.auth!.userId;
+    const { nickname, avatar } = req.body;
+
+    if (!nickname && !avatar) {
+      return error(res, ErrorCode.PARAM_ERROR, '请提供要修改的内容');
+    }
+
+    const user = await updateUserProfile(userId, { nickname, avatar });
+    if (!user) {
+      return error(res, ErrorCode.NOT_FOUND, '用户不存在');
+    }
+
+    logger.info('USER', '用户资料更新', { userId, nickname, hasAvatar: !!avatar });
+
+    success(res, {
+      id: user.id,
+      nickname: user.nickname,
+      avatar: user.avatar,
+      phone: user.phone,
+    }, '资料更新成功');
+  } catch (err) {
+    serverError(res, err as Error, '更新用户资料');
   }
 });
 

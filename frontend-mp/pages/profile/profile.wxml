@@ -2,10 +2,12 @@
 <view class="container">
   <!-- 顶部用户卡片 -->
   <view class="user-card">
-    <view class="avatar-wrapper">
+    <view class="avatar-wrapper" bindtap="showEditProfile">
       <view class="avatar">
-        <text class="avatar-emoji">💕</text>
+        <image wx:if="{{userInfo.avatar}}" class="avatar-img" src="{{userInfo.avatar}}" mode="aspectFill" />
+        <text wx:else class="avatar-text">{{userInfo.nickname[0] || '💕'}}</text>
       </view>
+      <view class="edit-badge">编辑</view>
       <view class="couple-badge" wx:if="{{hasBound}}">情侣</view>
     </view>
     <view class="user-info">
@@ -92,6 +94,28 @@
     <view class="bind-modal-btns">
       <view class="modal-btn cancel" bindtap="hideBindModal">取消</view>
       <view class="modal-btn confirm" bindtap="confirmBind">确认绑定</view>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑资料弹窗 -->
+<view class="bind-modal-mask" wx:if="{{showEditModal}}" bindtap="hideEditModal">
+  <view class="bind-modal edit-modal" catchtap="stopPropagation">
+    <view class="bind-modal-title">编辑资料</view>
+    <view class="edit-avatar-section" bindtap="chooseAvatar">
+      <view class="edit-avatar">
+        <image wx:if="{{userInfo.avatar}}" class="avatar-img" src="{{userInfo.avatar}}" mode="aspectFill" />
+        <text wx:else class="avatar-text">{{userInfo.nickname[0] || '💕'}}</text>
+      </view>
+      <text class="edit-avatar-tip">点击更换头像</text>
+    </view>
+    <view class="edit-field">
+      <text class="edit-label">昵称</text>
+      <input class="bind-input" placeholder="请输入昵称" value="{{editNickname}}" bindinput="onEditNicknameInput" maxlength="20" />
+    </view>
+    <view class="bind-modal-btns">
+      <view class="modal-btn cancel" bindtap="hideEditModal">取消</view>
+      <view class="modal-btn confirm" bindtap="saveProfile">保存</view>
     </view>
   </view>
 </view>
