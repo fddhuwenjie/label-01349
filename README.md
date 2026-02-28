@@ -545,6 +545,3 @@ wxPhoneLogin: (code) => request('/api/wx-phone-login', { method: 'POST', data: {
 |------|--------|------|
 | 模拟登录 | `mock` | 使用测试账号自动登录，适合开发测试 |
 | 真实登录 | `production` | 调用微信手机号接口，需完整配置 |
-
-## 演示界面
-参考截图目录

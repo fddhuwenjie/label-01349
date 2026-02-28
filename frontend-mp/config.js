@@ -8,7 +8,7 @@ const ENV = 'development' // 'development' | 'production'
 
 const envConfig = {
   development: {
-    apiBase: 'http://localhost:3001',
+    apiBase: 'http://localhost:3000',
     paymentMode: 'mock',
     loginMode: 'mock',
   },
