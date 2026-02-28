@@ -196,6 +196,15 @@
   color: #e91e63;
 }
 
+.mock-tip {
+  font-size: 20rpx;
+  color: #ff9800;
+  background: #fff3e0;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  margin-left: 8rpx;
+}
+
 .submit-btn {
   width: 240rpx;
   height: 88rpx;

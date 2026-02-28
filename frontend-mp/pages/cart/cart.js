@@ -13,14 +13,24 @@ Page({
     total: '0.00',
     submitting: false,
     remark: '',
+    isMockPayment: true, // 是否为模拟支付模式
   },
 
   onLoad(options) {
     const restaurantId = options.restaurant
     const tableNumber = options.table || ''
-    this.setData({ restaurantId, tableNumber })
+    // 从全局配置获取支付模式
+    const isMockPayment = app.globalData.paymentMode === 'mock'
+    this.setData({ restaurantId, tableNumber, isMockPayment })
     this.loadRestaurantName(restaurantId)
     this.loadCloudCart(restaurantId)
+  },
+
+  // 页面显示时自动刷新购物车，实现情侣间实时同步
+  onShow() {
+    if (this.data.restaurantId) {
+      this.loadCloudCart(this.data.restaurantId)
+    }
   },
 
   async loadCloudCart(restaurantId) {
@@ -187,14 +197,33 @@ Page({
 
       let payResult
       if (app.globalData.paymentMode === 'mock') {
-        payResult = await api.mockPayment({ order_id: orderId, total_amount: totalAmount })
+        // 模拟支付模式 - 显示提示
+        wx.showModal({
+          title: '演示模式',
+          content: '当前为模拟支付，点击确定模拟支付成功',
+          showCancel: true,
+          confirmText: '确定支付',
+          cancelText: '取消',
+          success: async (modalRes) => {
+            if (modalRes.confirm) {
+              payResult = await api.mockPayment({ order_id: orderId, total_amount: totalAmount })
+              this.handlePayResult(payResult)
+            } else {
+              wx.showToast({ title: '支付取消', icon: 'none' })
+              this.setData({ submitting: false })
+            }
+          }
+        })
+        return
       } else {
+        // 真实支付模式
         wx.showLoading({ title: '获取支付参数' })
         try {
           const payParams = await api.getPaymentParams(orderId)
           wx.hideLoading()
           if (payParams.code === 0) {
             payResult = await api.realPayment(payParams.data)
+            this.handlePayResult(payResult)
           } else {
             throw new Error(payParams.message || '获取支付参数失败')
           }
@@ -205,20 +234,24 @@ Page({
           return
         }
       }
-
-      if (payResult.success) {
-        wx.showToast({ title: '支付成功', icon: 'success' })
-        setTimeout(() => {
-          wx.switchTab({ url: '/pages/orders/orders' })
-        }, 1500)
-      } else {
-        wx.showToast({ title: payResult.message || '支付取消', icon: 'none' })
-      }
     } catch (e) {
       wx.hideLoading()
       if (e.statusCode !== 401) {
         wx.showToast({ title: '网络错误，请稍后重试', icon: 'none' })
       }
+    }
+    this.setData({ submitting: false })
+  },
+
+  // 处理支付结果
+  handlePayResult(payResult) {
+    if (payResult.success) {
+      wx.showToast({ title: '支付成功', icon: 'success' })
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/orders/orders' })
+      }, 1500)
+    } else {
+      wx.showToast({ title: payResult.message || '支付取消', icon: 'none' })
     }
     this.setData({ submitting: false })
   },

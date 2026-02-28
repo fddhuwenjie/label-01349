@@ -51,6 +51,7 @@
   <view class="footer-left">
     <text class="footer-label">合计</text>
     <text class="footer-total">¥{{total}}</text>
+    <text class="mock-tip" wx:if="{{isMockPayment}}">演示模式</text>
   </view>
   <view class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submit">
     <text>提交订单</text>
