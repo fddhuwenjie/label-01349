@@ -331,27 +331,7 @@ npm run test:coverage
 | **短信验证码** | 后端生成 4 位验证码，通过日志输出 + 前端 Toast 展示（不发送真实短信） | 对接阿里云/腾讯云短信 SDK | 后端 `smsService` 预留扩展点 |
 | **微信登录** | 「使用测试账号登录」按钮直接使用预置手机号 | 微信手机号快速验证组件 | `config.js: loginMode` |
 
-> ⚠️ **重要说明**：
-> - **当前默认为 Mock 模式**：项目开箱即用默认启用模拟支付和模拟验证码，方便开发测试
-> - 所有 Mock 逻辑均通过配置项控制，切换到生产环境时只需修改对应配置并实现真实 SDK 调用，无需重构代码结构
-> - 详见下方「支付功能说明」和「登录功能说明」章节
-
-### 短信验证码对接指南
-
-生产环境需对接真实短信服务，修改 `backend/src/services/smsService.ts`：
-
-```typescript
-// 1. 安装短信 SDK（以阿里云为例）
-// npm install @alicloud/dysmsapi20170525
-
-// 2. 在 sendRealSms 函数中实现真实发送逻辑
-async function sendRealSms(phone: string, code: string): Promise<boolean> {
-  // 调用阿里云/腾讯云短信 API
-  // 返回 true 表示发送成功
-}
-
-// 3. 设置环境变量 NODE_ENV=production，系统将调用真实短信接口
-```
+> 所有 Mock 逻辑均通过配置项控制，切换到生产环境时只需修改对应配置并实现真实 SDK 调用，无需重构代码结构。详见下方「支付功能说明」和「登录功能说明」章节。
 
 ---
 
@@ -373,16 +353,13 @@ docker compose up --build -d
 |--------|------|--------|-------------|
 | `MYSQL_PASSWORD` | 数据库密码 | `couple123` | **必须修改为强密码** |
 | `MYSQL_ROOT_PASSWORD` | 数据库 root 密码 | `root123456` | **必须修改** |
-| `JWT_SECRET` | JWT 签名密钥 | 开发默认值 | **⚠️ 必须设置 ≥32 位随机字符串** |
+| `JWT_SECRET` | JWT 签名密钥 | 开发默认值 | **必须设置 ≥32 位随机字符串** |
 | `JWT_EXPIRES_IN` | Token 过期时间 | `7d` | 可选，支持 `1h`/`30m`/`7d` |
 | `PAYMENT_MODE` | 支付模式 | `mock` | 生产改为 `production` |
 | `NODE_ENV` | 运行环境 | `production` | 生产必须为 `production` |
 | `LOG_LEVEL` | 日志级别 | `info` | 可选，支持 `debug`/`info`/`warn`/`error` |
 
-> ⚠️ **安全警告**：
-> - 代码中的 `couple-order-jwt-secret-dev` 仅为开发默认值，**生产环境必须通过环境变量覆盖**
-> - 建议使用 `openssl rand -base64 32` 生成随机密钥
-> - 生产环境下（`NODE_ENV=production`），若 `MYSQL_PASSWORD`、`JWT_SECRET` 等关键环境变量未设置，**服务将拒绝启动**并抛出明确的错误提示
+> 生产环境下（`NODE_ENV=production`），若 `MYSQL_PASSWORD`、`JWT_SECRET` 等关键环境变量未设置，**服务将拒绝启动**并抛出明确的错误提示。
 
 ### 2. 小程序配置
 
@@ -568,3 +545,6 @@ wxPhoneLogin: (code) => request('/api/wx-phone-login', { method: 'POST', data: {
 |------|--------|------|
 | 模拟登录 | `mock` | 使用测试账号自动登录，适合开发测试 |
 | 真实登录 | `production` | 调用微信手机号接口，需完整配置 |
+
+## 演示界面
+参考截图目录

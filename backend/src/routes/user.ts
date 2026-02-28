@@ -172,7 +172,7 @@ router.get('/profile', authRequired, async (req: Request, res: Response) => {
     const userId = req.auth!.userId;
     const user = await findUserById(userId);
     if (!user) {
-      return error(res, ErrorCode.USER_NOT_FOUND, '用户不存在');
+      return error(res, ErrorCode.NOT_FOUND, '用户不存在');
     }
     success(res, {
       id: user.id,
@@ -208,7 +208,7 @@ router.put('/profile', authRequired, validateUpdateProfile, async (req: Request,
 
     const user = await updateUserProfile(userId, { nickname, avatar });
     if (!user) {
-      return error(res, ErrorCode.USER_NOT_FOUND, '用户不存在');
+      return error(res, ErrorCode.NOT_FOUND, '用户不存在');
     }
 
     logger.info('USER', '用户资料更新', { userId, nickname, hasAvatar: !!avatar });

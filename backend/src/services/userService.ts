@@ -122,6 +122,12 @@ export async function bindByInviteCode(userId: number, code: string): Promise<{ 
   if (couple.status === 'active') return null;
   if (couple.user1_id === userId) return null;
 
+  // 清理该用户之前创建的 pending 状态的情侣记录（避免悬空脏数据）
+  await pool.execute(
+    'DELETE FROM couples WHERE user1_id = ? AND status = ? AND id != ?',
+    [userId, 'pending', couple.id]
+  );
+
   await pool.execute(
     'UPDATE couples SET user2_id = ?, status = ? WHERE id = ?',
     [userId, 'active', couple.id]
