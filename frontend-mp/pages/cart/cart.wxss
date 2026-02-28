@@ -78,11 +78,26 @@
   flex: 1;
 }
 
+.item-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 8rpx;
+}
+
 .item-name {
-  display: block;
   font-size: 30rpx;
   color: #333;
-  margin-bottom: 8rpx;
+}
+
+.item-user {
+  font-size: 20rpx;
+  color: #e91e63;
+  background: #fce4ec;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .item-price {

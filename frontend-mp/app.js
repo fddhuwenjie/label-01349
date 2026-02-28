@@ -8,23 +8,36 @@ App({
     loginMode: config.loginMode,
     userInfo: null,
     coupleId: null,
+    token: null,
   },
   onLaunch() {
+    const token = wx.getStorageSync('token')
     const userInfo = wx.getStorageSync('userInfo')
     const coupleId = wx.getStorageSync('coupleId')
-    if (userInfo && coupleId) {
+    if (token && userInfo) {
+      this.globalData.token = token
       this.globalData.userInfo = userInfo
       this.globalData.coupleId = coupleId
     }
   },
-  checkLogin() {
-    if (!this.globalData.userInfo || !this.globalData.coupleId) {
+  isLoggedIn() {
+    return !!(this.globalData.token && this.globalData.userInfo)
+  },
+  requireLogin() {
+    if (!this.isLoggedIn()) {
       wx.redirectTo({ url: '/pages/login/login' })
       return false
     }
     return true
   },
-  getMockUser() {
-    return config.mockUser
+  getUserId() {
+    if (this.globalData.userInfo?.id) return this.globalData.userInfo.id
+    if (config.isDev && config.mockUser) return config.mockUser.userId
+    return null
+  },
+  getCoupleId() {
+    if (this.globalData.coupleId) return this.globalData.coupleId
+    if (config.isDev && config.mockUser) return config.mockUser.coupleId
+    return null
   },
 })

@@ -1,9 +1,10 @@
 // pages/cart/cart.js
 const api = require('../../utils/api')
-const config = require('../../config')
+const { onImgError } = require('../../utils/image')
 const app = getApp()
 
 Page({
+  onImgError,
   data: {
     restaurantId: null,
     restaurantName: '',
@@ -17,11 +18,37 @@ Page({
   onLoad(options) {
     const restaurantId = options.restaurant
     const tableNumber = options.table || ''
-    const items = wx.getStorageSync(`cart_${restaurantId}`) || []
-    const total = items.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
-    
-    this.setData({ restaurantId, tableNumber, items, total })
+    this.setData({ restaurantId, tableNumber })
     this.loadRestaurantName(restaurantId)
+    this.loadCloudCart(restaurantId)
+  },
+
+  async loadCloudCart(restaurantId) {
+    wx.showLoading({ title: '加载中' })
+    try {
+      const res = await api.getCloudCart(restaurantId)
+      if (res.code === 0) {
+        const items = res.data.map(item => ({
+          dish_id: item.dish_id,
+          name: item.dish_name,
+          price: item.dish_price,
+          image: item.dish_image,
+          quantity: item.quantity,
+          user_id: item.user_id,
+          user_nickname: item.user_nickname,
+          updated_at: item.updated_at,
+        }))
+        const total = items.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
+        this.setData({ items, total })
+      } else {
+        wx.showToast({ title: res.message || '加载购物车失败', icon: 'none' })
+      }
+    } catch (e) {
+      if (e.statusCode !== 401) {
+        wx.showToast({ title: '网络异常，请检查连接', icon: 'none' })
+      }
+    }
+    wx.hideLoading()
   },
 
   onRemarkInput(e) {
@@ -37,84 +64,111 @@ Page({
     } catch (e) {}
   },
 
-  updateTotal() {
-    const total = this.data.items.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
-    this.setData({ total })
-    wx.setStorageSync(`cart_${this.data.restaurantId}`, this.data.items)
-  },
-
-  minus(e) {
+  async minus(e) {
     const idx = e.currentTarget.dataset.idx
-    const items = [...this.data.items]
-    if (items[idx].quantity > 1) {
-      items[idx].quantity--
-    } else {
-      items.splice(idx, 1)
+    const item = this.data.items[idx]
+    const userId = app.getUserId()
+
+    if (item.user_id !== userId) {
+      wx.showToast({ title: '只能修改自己加的菜', icon: 'none' })
+      return
     }
-    this.setData({ items })
-    this.updateTotal()
+
+    const newQty = item.quantity - 1
+    try {
+      const res = await api.updateCloudCart({
+        restaurant_id: parseInt(this.data.restaurantId),
+        dish_id: item.dish_id,
+        quantity: newQty,
+        expected_updated_at: item.updated_at,
+      })
+      if (res.code === 0) {
+        this.refreshFromCloud(res.data)
+      } else {
+        wx.showToast({ title: res.message || '操作失败', icon: 'none' })
+      }
+    } catch (err) {
+      if (err.statusCode !== 401) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+      }
+    }
   },
 
-  plus(e) {
+  async plus(e) {
     const idx = e.currentTarget.dataset.idx
-    const items = [...this.data.items]
-    items[idx].quantity++
-    this.setData({ items })
-    this.updateTotal()
+    const item = this.data.items[idx]
+    const userId = app.getUserId()
+
+    if (item.user_id !== userId) {
+      wx.showToast({ title: '只能修改自己加的菜', icon: 'none' })
+      return
+    }
+
+    try {
+      const res = await api.updateCloudCart({
+        restaurant_id: parseInt(this.data.restaurantId),
+        dish_id: item.dish_id,
+        quantity: item.quantity + 1,
+        expected_updated_at: item.updated_at,
+      })
+      if (res.code === 0) {
+        this.refreshFromCloud(res.data)
+      } else {
+        wx.showToast({ title: res.message || '操作失败', icon: 'none' })
+      }
+    } catch (err) {
+      if (err.statusCode !== 401) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+      }
+    }
+  },
+
+  refreshFromCloud(cloudItems) {
+    const items = cloudItems.map(item => ({
+      dish_id: item.dish_id,
+      name: item.dish_name,
+      price: item.dish_price,
+      image: item.dish_image,
+      quantity: item.quantity,
+      user_id: item.user_id,
+      user_nickname: item.user_nickname,
+      updated_at: item.updated_at,
+    }))
+    const total = items.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
+    this.setData({ items, total })
   },
 
   async submit() {
-    const { restaurantId, items, total } = this.data
+    const { restaurantId, items } = this.data
     if (items.length === 0) {
       wx.showToast({ title: '购物车是空的', icon: 'none' })
+      return
+    }
+
+    if (!app.isLoggedIn()) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
+      setTimeout(() => wx.redirectTo({ url: '/pages/login/login' }), 1500)
       return
     }
 
     if (this.data.submitting) return
     this.setData({ submitting: true })
 
-    // 获取当前用户ID
-    const userId = app.globalData.userInfo?.id || wx.getStorageSync('userInfo')?.id || config.mockUser.userId
     const orderItems = items.map((i) => ({
       dish_id: i.dish_id,
-      user_id: userId,
+      user_id: i.user_id,
       quantity: i.quantity,
     }))
 
     wx.showLoading({ title: '创建订单中' })
     try {
-      // 优先从 globalData 获取，否则从 storage 获取
-      let coupleId = app.globalData.coupleId
-      if (!coupleId) {
-        coupleId = wx.getStorageSync('coupleId')
-        if (coupleId) {
-          app.globalData.coupleId = coupleId
-        }
-      }
-      
-      if (!coupleId) {
-        coupleId = config.mockUser.coupleId
-      }
-
-      if (!coupleId) {
-        wx.hideLoading()
-        wx.showToast({ title: '请先登录', icon: 'none' })
-        setTimeout(() => {
-          wx.redirectTo({ url: '/pages/login/login' })
-        }, 1500)
-        this.setData({ submitting: false })
-        return
-      }
-
-      // 1. 创建订单
       const res = await api.createOrder({
-        couple_id: coupleId,
         restaurant_id: parseInt(restaurantId),
         table_number: this.data.tableNumber,
         note: this.data.remark,
         items: orderItems,
       })
-      
+
       if (res.code !== 0) {
         wx.hideLoading()
         wx.showToast({ title: res.message || '下单失败', icon: 'none' })
@@ -125,15 +179,16 @@ Page({
       const orderId = res.data.id
       const totalAmount = res.data.total_amount
 
+      await api.clearCloudCart({
+        restaurant_id: parseInt(restaurantId),
+      })
+
       wx.hideLoading()
 
-      // 2. 发起支付
       let payResult
       if (app.globalData.paymentMode === 'mock') {
-        // 模拟支付
         payResult = await api.mockPayment({ order_id: orderId, total_amount: totalAmount })
       } else {
-        // 真实微信支付
         wx.showLoading({ title: '获取支付参数' })
         try {
           const payParams = await api.getPaymentParams(orderId)
@@ -151,9 +206,7 @@ Page({
         }
       }
 
-      // 3. 处理支付结果
       if (payResult.success) {
-        wx.removeStorageSync(`cart_${restaurantId}`)
         wx.showToast({ title: '支付成功', icon: 'success' })
         setTimeout(() => {
           wx.switchTab({ url: '/pages/orders/orders' })
@@ -163,7 +216,9 @@ Page({
       }
     } catch (e) {
       wx.hideLoading()
-      wx.showToast({ title: '网络错误', icon: 'none' })
+      if (e.statusCode !== 401) {
+        wx.showToast({ title: '网络错误，请稍后重试', icon: 'none' })
+      }
     }
     this.setData({ submitting: false })
   },

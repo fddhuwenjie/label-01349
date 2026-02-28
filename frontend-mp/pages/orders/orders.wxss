@@ -152,9 +152,25 @@
   gap: 8rpx;
 }
 
+.dish-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
 .dish-name {
   font-size: 28rpx;
   color: #333;
+}
+
+.dish-user {
+  font-size: 20rpx;
+  color: #e91e63;
+  background: #fce4ec;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .dish-bottom {

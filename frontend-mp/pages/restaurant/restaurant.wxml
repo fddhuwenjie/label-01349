@@ -43,7 +43,7 @@
   >
     <!-- 餐厅头部 -->
     <view class="header">
-      <image class="cover" src="{{restaurant.cover_image}}" mode="aspectFill" />
+      <image class="cover" src="{{restaurant.cover_image}}" mode="aspectFill" binderror="onImgError" data-field="restaurant.cover_image" />
       <view class="overlay">
         <view class="header-top">
           <view class="table-badge">{{tableNumber}}号桌</view>
@@ -57,11 +57,11 @@
 
     <!-- 菜单列表 -->
     <view class="menu">
-      <view class="category" wx:for="{{menu}}" wx:key="id">
+      <view class="category" wx:for="{{menu}}" wx:for-index="catIdx" wx:key="id">
         <view class="cat-name">{{item.name}}</view>
         <view class="dishes">
-          <view class="dish-card" wx:for="{{item.dishes}}" wx:for-item="dish" wx:key="id">
-            <image class="dish-img" src="{{dish.image}}" mode="aspectFill" />
+          <view class="dish-card" wx:for="{{item.dishes}}" wx:for-item="dish" wx:for-index="dishIdx" wx:key="id">
+            <image class="dish-img" src="{{dish.image}}" mode="aspectFill" binderror="onImgError" data-field="menu[{{catIdx}}].dishes[{{dishIdx}}].image" />
             <view class="dish-content">
               <view class="dish-info">
                 <text class="dish-name">{{dish.name}}</text>
@@ -85,6 +85,11 @@
       </view>
     </view>
   </scroll-view>
+</view>
+
+<!-- TA 加菜提示 -->
+<view class="partner-hint {{partnerHint ? 'show' : ''}}" wx:if="{{partnerHint}}">
+  <text>💕 {{partnerHint}}</text>
 </view>
 
 <!-- 底部购物车栏 -->
@@ -114,10 +119,13 @@
     <view class="clear-btn" catchtap="clearCart">清空</view>
   </view>
   <view class="popup-list">
-    <view class="popup-item" wx:for="{{cart}}" wx:key="dish_id">
-      <image class="popup-item-img" src="{{item.image}}" mode="aspectFill" />
+    <view class="popup-item" wx:for="{{cart}}" wx:key="index">
+      <image class="popup-item-img" src="{{item.image}}" mode="aspectFill" binderror="onImgError" data-field="cart[{{index}}].image" />
       <view class="popup-item-info">
-        <text class="popup-item-name">{{item.name}}</text>
+        <view class="popup-name-row">
+          <text class="popup-item-name">{{item.name}}</text>
+          <text class="popup-user-tag" wx:if="{{item.user_nickname}}">{{item.user_nickname}}</text>
+        </view>
         <text class="popup-item-price">¥{{item.price}}</text>
       </view>
       <view class="popup-item-control">

@@ -1,7 +1,10 @@
 // pages/restaurant/restaurant.js
 const api = require('../../utils/api')
+const { onImgError } = require('../../utils/image')
+const app = getApp()
 
 Page({
+  onImgError,
   data: {
     id: null,
     restaurant: null,
@@ -13,12 +16,14 @@ Page({
     showTableModal: true,
     tableNumber: '',
     tables: ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4'],
-    // 飞入动画
     flyBalls: [],
     cartBounce: false,
+    partnerHint: '',
   },
 
   cartPosition: null,
+  pollTimer: null,
+  lastCartJson: '',
 
   onLoad(options) {
     const id = options.id
@@ -28,6 +33,20 @@ Page({
 
   onReady() {
     this.getCartPosition()
+  },
+
+  onUnload() {
+    this.stopPolling()
+  },
+
+  onHide() {
+    this.stopPolling()
+  },
+
+  onShow() {
+    if (!this.data.showTableModal && this.data.id) {
+      this.startPolling()
+    }
   },
 
   getCartPosition() {
@@ -53,34 +72,86 @@ Page({
       ])
       if (rRes.code === 0 && mRes.code === 0) {
         this.setData({ restaurant: rRes.data, menu: mRes.data })
-        this.loadCart(id)
+      } else {
+        wx.showToast({ title: rRes.message || mRes.message || '加载失败', icon: 'none' })
       }
     } catch (e) {
-      wx.showToast({ title: '加载失败', icon: 'none' })
+      if (e.statusCode !== 401) {
+        wx.showToast({ title: '网络异常，请检查连接', icon: 'none' })
+      }
     }
     wx.hideLoading()
   },
 
-  loadCart(restaurantId) {
-    const cart = wx.getStorageSync(`cart_${restaurantId}`) || []
-    this.updateCartData(cart)
+  async loadCloudCart() {
+    try {
+      const restaurantId = this.data.id
+      const res = await api.getCloudCart(restaurantId)
+      if (res.code === 0) {
+        this.applyCloudCart(res.data)
+      }
+    } catch (e) {
+      if (e.statusCode !== 401) {
+        console.error('加载云购物车失败', e)
+      }
+    }
   },
 
-  updateCartData(cart) {
+  applyCloudCart(cloudItems) {
+    const userId = app.getUserId()
+    const newJson = JSON.stringify(cloudItems.map(i => ({ d: i.dish_id, u: i.user_id, q: i.quantity })))
+    const changed = newJson !== this.lastCartJson
+    this.lastCartJson = newJson
+
+    const cart = cloudItems.map(item => ({
+      dish_id: item.dish_id,
+      name: item.dish_name,
+      price: item.dish_price,
+      image: item.dish_image,
+      quantity: item.quantity,
+      user_id: item.user_id,
+      user_nickname: item.user_nickname,
+      updated_at: item.updated_at,
+    }))
+
     const cartTotalCount = cart.reduce((s, i) => s + i.quantity, 0)
     const cartTotal = cart.reduce((s, i) => s + parseFloat(i.price) * i.quantity, 0).toFixed(2)
-    
+
     const { menu } = this.data
     const updatedMenu = menu.map(cat => ({
       ...cat,
-      dishes: cat.dishes.map(dish => ({
-        ...dish,
-        cartQty: cart.find(c => c.dish_id === dish.id)?.quantity || 0
-      }))
+      dishes: cat.dishes.map(dish => {
+        const inCart = cart.filter(c => c.dish_id === dish.id)
+        const totalQty = inCart.reduce((s, c) => s + c.quantity, 0)
+        return { ...dish, cartQty: totalQty }
+      })
     }))
-    
+
     this.setData({ cart, cartTotalCount, cartTotal, menu: updatedMenu })
-    wx.setStorageSync(`cart_${this.data.id}`, cart)
+
+    if (changed && cloudItems.length > 0) {
+      const partnerItems = cloudItems.filter(i => i.user_id !== userId)
+      if (partnerItems.length > 0) {
+        const latest = partnerItems[partnerItems.length - 1]
+        this.setData({ partnerHint: `${latest.user_nickname} 加了 ${latest.dish_name}` })
+        setTimeout(() => this.setData({ partnerHint: '' }), 3000)
+      }
+    }
+  },
+
+  startPolling() {
+    this.stopPolling()
+    this.loadCloudCart()
+    this.pollTimer = setInterval(() => {
+      this.loadCloudCart()
+    }, 3000)
+  },
+
+  stopPolling() {
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
   },
 
   selectTable(e) {
@@ -96,31 +167,86 @@ Page({
     this.setData({ showTableModal: false })
     wx.showToast({ title: `${this.data.tableNumber}号桌`, icon: 'none' })
     setTimeout(() => this.getCartPosition(), 300)
+    this.startPolling()
   },
 
-  // 加入购物车（带飞入动画）
-  addToCart(e) {
+  async addToCart(e) {
     const dish = e.currentTarget.dataset.dish
-    const { cart } = this.data
-    const existIndex = cart.findIndex((i) => i.dish_id === dish.id)
-    let newCart
+    const restaurantId = this.data.id
 
-    if (existIndex > -1) {
-      newCart = cart.map((item, index) =>
-        index === existIndex ? { ...item, quantity: item.quantity + 1 } : item
-      )
-    } else {
-      newCart = [...cart, {
+    try {
+      const res = await api.addCloudCart({
+        restaurant_id: parseInt(restaurantId),
         dish_id: dish.id,
-        name: dish.name,
-        price: dish.price,
-        image: dish.image,
-        quantity: 1
-      }]
+        quantity: 1,
+      })
+      if (res.code === 0) {
+        this.applyCloudCart(res.data)
+      } else {
+        wx.showToast({ title: res.message || '加入失败', icon: 'none' })
+      }
+    } catch (err) {
+      if (err.statusCode !== 401) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+      }
     }
 
-    this.updateCartData(newCart)
     this.triggerFlyAnimation(e)
+  },
+
+  async minusItem(e) {
+    const dishId = e.currentTarget.dataset.id
+    const userId = app.getUserId()
+    const restaurantId = this.data.id
+
+    const myItem = this.data.cart.find(i => i.dish_id === dishId && i.user_id === userId)
+    if (!myItem) return
+
+    try {
+      const newQty = myItem.quantity - 1
+      const res = await api.updateCloudCart({
+        restaurant_id: parseInt(restaurantId),
+        dish_id: dishId,
+        quantity: newQty,
+        expected_updated_at: myItem.updated_at,
+      })
+      if (res.code === 0) {
+        this.applyCloudCart(res.data)
+      } else {
+        wx.showToast({ title: res.message || '操作失败', icon: 'none' })
+      }
+    } catch (err) {
+      if (err.statusCode !== 401) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+      }
+    }
+  },
+
+  async plusItem(e) {
+    const dishId = e.currentTarget.dataset.id
+    const userId = app.getUserId()
+    const restaurantId = this.data.id
+
+    const myItem = this.data.cart.find(i => i.dish_id === dishId && i.user_id === userId)
+    const newQty = myItem ? myItem.quantity + 1 : 1
+
+    try {
+      const res = await api.updateCloudCart({
+        restaurant_id: parseInt(restaurantId),
+        dish_id: dishId,
+        quantity: newQty,
+        expected_updated_at: myItem ? myItem.updated_at : undefined,
+      })
+      if (res.code === 0) {
+        this.applyCloudCart(res.data)
+      } else {
+        wx.showToast({ title: res.message || '操作失败', icon: 'none' })
+      }
+    } catch (err) {
+      if (err.statusCode !== 401) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+      }
+    }
   },
 
   triggerFlyAnimation(e) {
@@ -130,75 +256,29 @@ Page({
     }
 
     const touch = e.touches && e.touches[0]
-    let startX, startY
+    if (!touch) return
 
-    if (touch) {
-      startX = touch.clientX
-      startY = touch.clientY
-    } else {
-      const query = wx.createSelectorQuery()
-      query.selectAll('.add-btn').boundingClientRect(rects => {
-        // fallback: if no touch info, skip animation
-      }).exec()
-      return
-    }
-
+    const startX = touch.clientX
+    const startY = touch.clientY
     const endX = this.cartPosition.x
     const endY = this.cartPosition.y
     const id = Date.now()
 
-    const balls = [...this.data.flyBalls, {
-      id,
-      startX,
-      startY,
-      endX,
-      endY,
-      show: true,
-    }]
-
+    const balls = [...this.data.flyBalls, { id, startX, startY, endX, endY, show: true }]
     this.setData({ flyBalls: balls })
 
-    // 启动动画：先设置起始位置，下一帧移动到终点
     setTimeout(() => {
-      const updated = this.data.flyBalls.map(b => 
+      const updated = this.data.flyBalls.map(b =>
         b.id === id ? { ...b, animating: true } : b
       )
       this.setData({ flyBalls: updated })
     }, 30)
 
-    // 动画结束后清理小球，触发购物车弹跳
     setTimeout(() => {
       const cleaned = this.data.flyBalls.filter(b => b.id !== id)
       this.setData({ flyBalls: cleaned, cartBounce: true })
       setTimeout(() => this.setData({ cartBounce: false }), 400)
     }, 500)
-  },
-
-  minusItem(e) {
-    const dishId = e.currentTarget.dataset.id
-    const { cart } = this.data
-    const existIndex = cart.findIndex((i) => i.dish_id === dishId)
-    
-    if (existIndex > -1) {
-      let newCart
-      if (cart[existIndex].quantity > 1) {
-        newCart = cart.map((item, index) =>
-          index === existIndex ? { ...item, quantity: item.quantity - 1 } : item
-        )
-      } else {
-        newCart = cart.filter((_, index) => index !== existIndex)
-      }
-      this.updateCartData(newCart)
-    }
-  },
-
-  plusItem(e) {
-    const dishId = e.currentTarget.dataset.id
-    const { cart } = this.data
-    const newCart = cart.map((item) =>
-      item.dish_id === dishId ? { ...item, quantity: item.quantity + 1 } : item
-    )
-    this.updateCartData(newCart)
   },
 
   toggleCartPopup() {
@@ -212,14 +292,28 @@ Page({
 
   stopPropagation() {},
 
-  clearCart() {
+  async clearCart() {
     wx.showModal({
       title: '提示',
-      content: '确定要清空购物车吗？',
-      success: (res) => {
+      content: '确定要清空购物车吗？（将清空双方所选菜品）',
+      success: async (res) => {
         if (res.confirm) {
-          this.updateCartData([])
-          this.setData({ showCartPopup: false })
+          try {
+            const restaurantId = this.data.id
+            const r = await api.clearCloudCart({
+              restaurant_id: parseInt(restaurantId),
+            })
+            if (r.code === 0) {
+              this.applyCloudCart([])
+              this.setData({ showCartPopup: false })
+            } else {
+              wx.showToast({ title: r.message || '清空失败', icon: 'none' })
+            }
+          } catch (err) {
+            if (err.statusCode !== 401) {
+              wx.showToast({ title: '网络异常', icon: 'none' })
+            }
+          }
         }
       }
     })
@@ -230,6 +324,7 @@ Page({
       wx.showToast({ title: '请先添加菜品', icon: 'none' })
       return
     }
+    this.stopPolling()
     wx.navigateTo({
       url: `/pages/cart/cart?restaurant=${this.data.id}&table=${this.data.tableNumber}`,
     })

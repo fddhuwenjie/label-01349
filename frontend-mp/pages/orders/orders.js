@@ -1,13 +1,14 @@
 // pages/orders/orders.js
 const api = require('../../utils/api')
-const config = require('../../config')
+const { onImgError } = require('../../utils/image')
 const app = getApp()
 
 Page({
+  onImgError,
   data: {
     orders: [],
     loading: true,
-    orderItems: {},   // 订单明细缓存 { orderId: items[] }
+    orderItems: {},
   },
 
   onLoad() {
@@ -18,7 +19,6 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 })
     }
-    // 每次显示页面时刷新订单列表
     this.loadOrders()
   },
 
@@ -31,50 +31,38 @@ Page({
   },
 
   async loadOrders() {
-    // 优先从 globalData 获取，否则从 storage 获取
-    let coupleId = app.globalData.coupleId
-    if (!coupleId) {
-      coupleId = wx.getStorageSync('coupleId')
-      if (coupleId) {
-        app.globalData.coupleId = coupleId
-      }
-    }
-    
-    if (!coupleId) {
-      coupleId = config.mockUser.coupleId
-    }
-
-    if (!coupleId) {
+    if (!app.isLoggedIn()) {
       this.setData({ orders: [], loading: false })
       return
     }
-    
+
     try {
-      const res = await api.getOrders(coupleId)
+      const res = await api.getOrders()
       if (res.code === 0) {
-        // 确保 orders 是数组，并格式化时间
         const orders = (Array.isArray(res.data) ? res.data : []).map(order => ({
           ...order,
           created_at_formatted: this.formatTime(order.created_at)
         }))
-        this.setData({ orders: orders, loading: false })
-        // 默认展开所有订单明细
+        this.setData({ orders, loading: false })
         orders.forEach(order => {
           this.loadOrderItems(order.id)
         })
       } else {
+        wx.showToast({ title: res.message || '加载订单失败', icon: 'none' })
         this.setData({ orders: [], loading: false })
       }
     } catch (e) {
-      console.error('加载订单失败:', e)
+      if (e.statusCode !== 401) {
+        wx.showToast({ title: '网络异常，请检查连接', icon: 'none' })
+      }
       this.setData({ orders: [], loading: false })
     }
   },
 
   async loadOrderItems(orderId) {
     const { orderItems } = this.data
-    if (orderItems[orderId]) return // 已加载过
-    
+    if (orderItems[orderId]) return
+
     try {
       const res = await api.getOrderItems(orderId)
       if (res.code === 0 && Array.isArray(res.data)) {
@@ -105,7 +93,6 @@ Page({
     return map[status] || status
   },
 
-  // 格式化时间
   formatTime(dateStr) {
     if (!dateStr) return ''
     const date = new Date(dateStr)

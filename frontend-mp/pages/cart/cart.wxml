@@ -13,10 +13,13 @@
   <view class="section" wx:if="{{items.length > 0}}">
     <view class="section-title">已选菜品</view>
     <view class="items">
-      <view class="item" wx:for="{{items}}" wx:key="dish_id">
-        <image class="item-img" src="{{item.image}}" mode="aspectFill" />
+      <view class="item" wx:for="{{items}}" wx:key="index">
+        <image class="item-img" src="{{item.image}}" mode="aspectFill" binderror="onImgError" data-field="items[{{index}}].image" />
         <view class="item-info">
-          <text class="item-name">{{item.name}}</text>
+          <view class="item-name-row">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-user" wx:if="{{item.user_nickname}}">{{item.user_nickname}}</text>
+          </view>
           <text class="item-price">¥{{item.price}}</text>
         </view>
         <view class="item-qty-control">

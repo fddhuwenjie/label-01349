@@ -6,6 +6,11 @@ page {
   color: #333;
 }
 
+/* 图片加载失败 fallback：所有 <image> 默认显示柔和背景，无外网时不会裂图或留白 */
+image {
+  background: linear-gradient(135deg, #f5f0f0 0%, #ede8e8 100%);
+}
+
 /* 情侣主题色 - 参考 Dribbble/Behance 情侣 App 设计 */
 :root {
   --primary: #e91e63;

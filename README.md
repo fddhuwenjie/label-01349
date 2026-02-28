@@ -14,7 +14,7 @@ git clone <repository-url>
 cd 1349
 
 # 2. 启动服务
-docker-compose up --build -d
+docker compose up --build -d
 
 # 3. 等待服务启动完成（约 1-2 分钟）
 docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
@@ -48,19 +48,21 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 
    - 下载 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
    - 打开 `frontend-mp` 目录
-   - AppID 配置：项目默认 AppID 为空，首次打开时选择「测试号」即可
-   - 修改 `app.js` 中的 `apiBase` 为你的后端地址
-   - **重要**：在微信开发者工具中勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」
+   - AppID 配置：项目默认 AppID 为空，首次打开时选择「测试号」或填入自己的 AppID
+   - 后端地址配置：修改 `frontend-mp/config.js` 中的 `apiBase`（默认 `http://localhost:3001`，本地开发无需修改）
+   - **重要**：在微信开发者工具中勾选「详情 → 本地设置 → 不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」
 
 ---
 
 ## Services
 
-| 服务 | 端口 | 说明 |
-|------|------|------|
-| backend | 3001 | Node.js + Express + TypeScript 后端 API |
-| mysql | 3307 | MariaDB 10.11 数据库 |
-| frontend-mp | - | 微信小程序（需微信开发者工具打开） |
+| 服务 | 宿主机端口 | 容器内端口 | 说明 |
+|------|-----------|-----------|------|
+| backend | 3001 | 3000 | Node.js + Express + TypeScript 后端 API |
+| mysql | 3307 | 3306 | MariaDB 10.11 数据库 |
+| frontend-mp | - | - | 微信小程序（需微信开发者工具打开，非容器化） |
+
+> 小程序和浏览器访问后端使用**宿主机端口**（`http://localhost:3001`）；容器间通信使用**容器内端口**（backend 容器内监听 3000，由 Docker 映射为宿主机 3001）。
 
 ---
 
@@ -79,7 +81,7 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 - 小明 + 小红（邀请码: LOVE2024）
 - 阿杰 + 美美（邀请码: SWEET99）
 
-登录方式：输入手机号即可登录，或点击"使用测试账号登录"快速体验。
+登录方式：输入任意手机号即可登录（新手机号自动注册），或点击"使用测试账号登录"快速体验。
 
 ---
 
@@ -89,7 +91,7 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 
 ```bash
 # 确保 Docker 已启动
-docker-compose up --build -d
+docker compose up --build -d
 
 # 检查服务状态
 docker ps
@@ -99,11 +101,17 @@ docker ps
 ### 2. 验证后端 API
 
 ```bash
+# 健康检查
+curl http://localhost:3001/api/health
+
 # 获取餐厅列表
 curl http://localhost:3001/api/restaurants
 
 # 获取指定餐厅菜单
 curl http://localhost:3001/api/restaurants/1/menu
+
+# 运行冒烟测试脚本
+cd backend && npm run test:api
 
 # 预期返回 JSON 格式数据，code: 0 表示成功
 ```
@@ -112,10 +120,13 @@ curl http://localhost:3001/api/restaurants/1/menu
 
 1. **打开微信开发者工具**，导入 `frontend-mp` 目录
 
-2. **登录测试**
+2. **登录/注册测试**
    - 首次打开进入登录页
-   - 输入测试手机号（如 13800138001）
-   - 或点击「使用测试账号登录」快速登录
+   - 输入任意手机号（新号码自动注册，系统随机分配昵称和头像）
+   - 点击「获取验证码」，页面提示 4 位模拟验证码并启动 60 秒倒计时
+   - 输入验证码后点击「登录 / 注册」
+   - 新用户提示「注册成功，欢迎使用」，老用户提示「登录成功」
+   - 或点击「使用测试账号登录」跳过验证码快速登录（使用预置测试账号）
    - 登录成功后跳转首页
 
 3. **首页测试**
@@ -150,6 +161,22 @@ curl http://localhost:3001/api/restaurants/1/menu
    - 复制邀请码功能
    - 点击「退出登录」返回登录页
 
+8. **情侣绑定测试**
+   - 在个人中心查看「情侣关系」卡片
+   - 已绑定用户（测试账号）：显示双方头像和昵称
+   - 未绑定用户：点击「生成邀请码」获取专属邀请码
+   - 另一位用户：点击「输入邀请码绑定」输入对方邀请码完成绑定
+   - 绑定成功后双方共享订单和消费统计
+
+9. **云购物车 & 协同点单测试**
+   - 情侣双方各自登录，进入同一餐厅、选择同一桌号
+   - 一方添加菜品后，另一方约 3 秒内即可看到购物车更新
+   - 页面顶部出现提示气泡「💕 小明 加了 菲力牛排」
+   - 购物车弹窗和结算页中每道菜旁显示「点菜人」标签
+   - 只能修改自己加的菜品数量，对方的菜品不可增减
+   - 双方确认后由任意一方点击「去结算 → 提交订单」，合并下单
+   - 下单成功后云购物车自动清空
+
 ---
 
 ## 题目内容
@@ -162,11 +189,14 @@ curl http://localhost:3001/api/restaurants/1/menu
 |------|------|
 | 餐厅浏览 | 首页展示餐厅列表，显示名称、评分、封面图 |
 | 桌号选择 | 进入餐厅后先选择桌号，模拟门店就餐场景 |
-| 菜品点餐 | 按分类浏览菜品，支持辣🌶️/热销🔥标识 |
+| 菜品点餐 | 按分类浏览菜品，支持辣/热销标识，加购动画反馈 |
 | 购物车 | 实时显示已选数量和金额，支持增减菜品 |
 | 订单备注 | 提交订单时可添加口味备注（如少辣、不要葱） |
-| 订单管理 | 查看历史订单、订单状态 |
-| 个人中心 | 统计数据、邀请码分享 |
+| 情侣绑定 | 通过邀请码绑定情侣关系，共享订单和消费统计 |
+| 云购物车 | 购物车数据存储在服务端，情侣双方实时共享，TA 加的菜你立刻看到 |
+| 协同点单 | 情侣双方各自选购菜品，合并为一个订单提交 |
+| 订单管理 | 查看历史订单、订单状态、菜品明细 |
+| 个人中心 | 统计数据、邀请码分享、情侣绑定管理 |
 
 ### UI 设计
 
@@ -182,9 +212,10 @@ curl http://localhost:3001/api/restaurants/1/menu
 | 层级 | 技术 |
 |------|------|
 | 后端 | Node.js + Express + TypeScript |
+| 认证 | JWT（jsonwebtoken） |
 | 数据库 | MariaDB / MySQL |
 | 小程序 | 微信原生（WXML、WXSS、JS） |
-| 部署 | Docker + docker-compose |
+| 部署 | Docker + Docker Compose |
 
 ### API 接口
 
@@ -193,9 +224,21 @@ curl http://localhost:3001/api/restaurants/1/menu
 | `/api/restaurants` | GET | 获取餐厅列表 |
 | `/api/restaurants/:id` | GET | 获取餐厅详情 |
 | `/api/restaurants/:id/menu` | GET | 获取餐厅菜单 |
-| `/api/orders` | GET | 获取订单列表 |
-| `/api/orders` | POST | 创建订单 |
-| `/api/stats` | GET | 获取统计数据 |
+| `/api/user/sendCode` | POST | 发送验证码（模拟模式返回验证码，公开） |
+| `/api/user/login` | POST | 手机号+验证码登录/自动注册，返回 JWT Token |
+| `/api/user/quickLogin` | POST | 测试账号快速登录（跳过验证码，公开） |
+| `/api/user/couple/generateCode` | POST | 生成邀请码（需 Token） |
+| `/api/user/couple/bindByCode` | POST | 通过邀请码绑定情侣（需 Token） |
+| `/api/user/couple/info` | GET | 获取情侣关系信息（需 Token） |
+| `/api/orders` | GET | 获取订单列表（需 Token，自动识别情侣） |
+| `/api/orders` | POST | 创建订单（需 Token） |
+| `/api/orders/:id/items` | GET | 获取订单明细（需 Token） |
+| `/api/cart` | GET | 获取云购物车（需 Token，query: restaurant_id） |
+| `/api/cart/add` | POST | 加入购物车（需 Token） |
+| `/api/cart/update` | POST | 更新购物车数量（需 Token） |
+| `/api/cart/remove` | POST | 移除购物车项（需 Token） |
+| `/api/cart/clear` | POST | 清空购物车（需 Token） |
+| `/api/health` | GET | 健康检查（公开） |
 
 ---
 
@@ -204,7 +247,14 @@ curl http://localhost:3001/api/restaurants/1/menu
 ```
 ├── backend/                 # 后端服务
 │   ├── src/
-│   │   └── index.ts        # Express 主入口
+│   │   ├── index.ts        # Express 主入口
+│   │   ├── config/         # 数据库配置
+│   │   ├── routes/         # API 路由
+│   │   ├── services/       # 业务逻辑
+│   │   ├── middleware/      # JWT 认证 + 输入校验中间件
+│   │   └── utils/          # 日志、响应工具
+│   ├── scripts/
+│   │   └── test-api.js     # API 健康检查 / 冒烟测试脚本
 │   ├── init.sql            # 数据库初始化脚本
 │   ├── Dockerfile          # 后端容器配置
 │   ├── package.json
@@ -220,6 +270,7 @@ curl http://localhost:3001/api/restaurants/1/menu
 │   ├── custom-tab-bar/     # 自定义底部导航
 │   ├── utils/
 │   │   └── api.js          # API 请求封装
+│   ├── config.js           # 小程序配置（API地址、环境、测试账号）
 │   ├── app.js              # 小程序入口
 │   ├── app.json            # 全局配置
 │   └── app.wxss            # 全局样式
@@ -231,13 +282,99 @@ curl http://localhost:3001/api/restaurants/1/menu
 
 ---
 
+## Mock 功能声明
+
+本项目作为演示交付，以下功能采用 **模拟实现（Mock）**，已预留真实接入方案：
+
+| 功能 | 当前实现 | 真实方案 | 配置项 |
+|------|----------|----------|--------|
+| **支付** | 弹窗确认模拟支付，不产生真实扣款 | 微信支付 API（已预留参数结构） | `config.js: paymentMode` / `docker-compose.yml: PAYMENT_MODE` |
+| **短信验证码** | 后端生成 4 位验证码，通过日志输出 + 前端 Toast 展示（不发送真实短信） | 对接阿里云/腾讯云短信 SDK | 后端 `smsService` 预留扩展点 |
+| **微信登录** | 「使用测试账号登录」按钮直接使用预置手机号 | 微信手机号快速验证组件 | `config.js: loginMode` |
+
+> 所有 Mock 逻辑均通过配置项控制，切换到生产环境时只需修改对应配置并实现真实 SDK 调用，无需重构代码结构。详见下方「支付功能说明」和「登录功能说明」章节。
+
+---
+
+## 生产部署配置
+
+项目所有敏感配置和环境差异均已提取为配置项，生产部署只需两步：
+
+### 1. 后端环境变量
+
+复制 `.env.example` 为 `.env`，修改实际值后启动：
+
+```bash
+cp .env.example .env
+# 编辑 .env 填写真实密码、JWT 密钥等
+docker compose up --build -d
+```
+
+| 配置项 | 说明 | 默认值 | 生产环境要求 |
+|--------|------|--------|-------------|
+| `MYSQL_PASSWORD` | 数据库密码 | `couple123` | **必须修改为强密码** |
+| `MYSQL_ROOT_PASSWORD` | 数据库 root 密码 | `root123456` | **必须修改** |
+| `JWT_SECRET` | JWT 签名密钥 | 开发默认值 | **必须设置 ≥32 位随机字符串** |
+| `JWT_EXPIRES_IN` | Token 过期时间 | `7d` | 可选，支持 `1h`/`30m`/`7d` |
+| `PAYMENT_MODE` | 支付模式 | `mock` | 生产改为 `production` |
+| `NODE_ENV` | 运行环境 | `production` | 生产必须为 `production` |
+| `LOG_LEVEL` | 日志级别 | `info` | 可选，支持 `debug`/`info`/`warn`/`error` |
+
+> 生产环境下（`NODE_ENV=production`），若 `MYSQL_PASSWORD`、`JWT_SECRET` 等关键环境变量未设置，**服务将拒绝启动**并抛出明确的错误提示。
+
+### 2. 小程序配置
+
+修改 `frontend-mp/config.js`：
+
+```javascript
+const ENV = 'production'  // 改为 production
+```
+
+这一行会自动切换 `apiBase` 为 HTTPS 域名、`paymentMode` 为 `production`、禁用 Mock 测试账号。同时需要：
+
+- 在 `project.config.json` 中填入真实的微信小程序 AppID
+- 在 `config.js` 的 `envConfig.production.apiBase` 中填入后端 HTTPS 域名
+
+---
+
+## 工程实践
+
+### 事务控制
+
+订单创建（`orderService.createOrder`）使用数据库事务保证数据一致性：
+
+```
+pool.getConnection() → beginTransaction() → 批量查询菜品价格 → 插入订单 → 批量插入明细 → commit()
+```
+
+任何环节失败自动 `rollback()`，不会出现"有主订单但缺明细"的脏数据。
+
+### 查询性能优化
+
+- 订单创建时，菜品价格通过 `WHERE id IN (...)` **一次批量查出**（而非循环中逐条查询），消除 N+1 问题
+- 订单明细通过单条 `INSERT ... VALUES (...), (...), ...` **批量写入**，减少数据库交互次数
+- 10 道菜的订单从 12+ 次数据库交互降至 **3 次**（查价格、插订单、插明细）
+
+### 用户头像
+
+用户头像采用 **前端 CSS 渲染**（昵称首字 + 渐变背景），不依赖任何外部头像服务。数据库 `avatar` 字段保留用于未来支持用户自定义上传头像，当前值为空字符串，无外网环境不会出现裂图。
+
+### 并发控制
+
+云购物车更新采用**乐观锁**机制：前端携带 `expected_updated_at` 时间戳，后端 `UPDATE ... WHERE updated_at = ?` 比对后写入；冲突时以最新请求为准并记录日志。
+
+---
+
 ## 注意事项
 
-1. **AppID 配置**：项目 `project.config.json` 中 AppID 为空，首次导入时选择「测试号」或填入自己的 AppID
+1. **AppID 配置**：项目 `project.config.json` 中 AppID 默认为空，首次导入时选择「测试号」或填入自己的 AppID；生产上线前必须填入已认证的 AppID
 2. **域名校验**：本地开发需在微信开发者工具中勾选「详情 → 本地设置 → 不校验合法域名」
 3. **真机调试**：真机调试需在微信公众平台配置 request 合法域名，或开启调试模式
-4. **图片加载**：菜品图片使用 Unsplash 外链，需确保网络通畅
-5. **数据持久化**：Docker 使用 volume 存储数据库，`docker-compose down -v` 会清空数据
+4. **图片加载**：菜品图片使用 Unsplash 外链；前端已全局配置 CSS 背景 fallback + `binderror` 处理，弱网/无网环境下图片区域显示柔和占位背景，不会裂图或留白
+5. **数据持久化**：Docker 使用 volume 存储数据库，`docker compose down -v` 会清空数据
+6. **JWT 认证**：登录后服务端返回 JWT Token，前端自动在后续请求中携带 `Authorization: Bearer <token>` 头；Token 有效期可通过 `JWT_EXPIRES_IN` 配置
+7. **环境隔离**：`frontend-mp/config.js` 中 `ENV` 控制环境，`production` 模式下不会回退到 Mock 测试数据，不暴露测试账号
+8. **日志系统**：后端使用 winston 日志库，生产环境自动写入 `logs/error.log` 和 `logs/combined.log`（10MB 轮转），日志级别通过 `LOG_LEVEL` 环境变量控制
 
 ---
 
@@ -274,12 +411,13 @@ environment:
 
 #### 3. 修改小程序配置
 
-修改 `frontend-mp/app.js`：
+修改 `frontend-mp/config.js`：
 
 ```javascript
-globalData: {
+module.exports = {
   apiBase: 'https://你的后端域名',
   paymentMode: 'production',  // 改为 production
+  ...
 }
 ```
 
@@ -304,9 +442,15 @@ globalData: {
 
 ## 登录功能说明
 
-### ⚠️ 当前为模拟登录模式
+### ⚠️ 当前为模拟验证码 + 自动注册模式
 
-本项目默认使用**模拟登录**，点击「微信一键登录」会自动使用测试账号（13800138001）登录，方便开发测试。
+本项目登录流程包含**完整的验证码校验链路**（前端发送 → 后端生成/存储 → 登录时后端校验），但验证码通过**后端日志输出 + 前端 Toast 展示**而非真实短信发送。这是为了在不依赖第三方短信服务的前提下，完整体现认证流程。
+
+- 输入手机号 → 点击「获取验证码」→ 后端生成 4 位验证码（5 分钟有效）
+- 验证码在后端日志中打印，同时前端 Toast 展示以方便测试
+- 输入验证码后点击「登录 / 注册」→ 后端校验验证码 → 通过后签发 JWT Token
+- 新手机号自动注册用户（随机昵称 + 头像）
+- 点击「使用测试账号登录」可跳过验证码，使用预置测试账号快速登录
 
 ### 切换到真实微信登录
 
@@ -319,12 +463,13 @@ globalData: {
 
 #### 2. 修改小程序配置
 
-修改 `frontend-mp/app.js`：
+修改 `frontend-mp/config.js`：
 
 ```javascript
-globalData: {
+module.exports = {
   apiBase: 'https://你的后端域名',
   loginMode: 'production',  // 改为 production
+  ...
 }
 ```
 

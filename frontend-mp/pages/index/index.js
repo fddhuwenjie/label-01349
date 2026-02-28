@@ -1,8 +1,10 @@
 // pages/index/index.js
 const api = require('../../utils/api')
+const { onImgError } = require('../../utils/image')
 const app = getApp()
 
 Page({
+  onImgError,
   data: {
     restaurants: [],
     loading: true,

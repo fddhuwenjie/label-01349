@@ -582,3 +582,44 @@ page {
 .popup-bottom-space {
   height: calc(120rpx + env(safe-area-inset-bottom));
 }
+
+/* 弹窗内用户标签 */
+.popup-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.popup-user-tag {
+  font-size: 18rpx;
+  color: #e91e63;
+  background: #fce4ec;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* TA 加菜提示气泡 */
+.partner-hint {
+  position: fixed;
+  top: 160rpx;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20rpx);
+  background: rgba(233, 30, 99, 0.9);
+  color: #fff;
+  font-size: 24rpx;
+  padding: 16rpx 32rpx;
+  border-radius: 40rpx;
+  z-index: 999;
+  opacity: 0;
+  transition: all 0.35s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 8rpx 24rpx rgba(233, 30, 99, 0.3);
+}
+
+.partner-hint.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

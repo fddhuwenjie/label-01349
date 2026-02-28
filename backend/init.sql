@@ -14,8 +14,9 @@ CREATE TABLE IF NOT EXISTS `users` (
 CREATE TABLE IF NOT EXISTS `couples` (
   `id` INT PRIMARY KEY AUTO_INCREMENT,
   `user1_id` INT NOT NULL,
-  `user2_id` INT NOT NULL,
+  `user2_id` INT DEFAULT NULL,
   `invite_code` VARCHAR(10) UNIQUE NOT NULL,
+  `status` ENUM('pending', 'active') DEFAULT 'pending',
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`user1_id`) REFERENCES `users`(`id`),
   FOREIGN KEY (`user2_id`) REFERENCES `users`(`id`)
@@ -83,6 +84,22 @@ CREATE TABLE IF NOT EXISTS `order_items` (
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 云购物车表（情侣共享）
+CREATE TABLE IF NOT EXISTS `cart_items` (
+  `id` INT PRIMARY KEY AUTO_INCREMENT,
+  `couple_id` INT NOT NULL,
+  `restaurant_id` INT NOT NULL,
+  `user_id` INT NOT NULL,
+  `dish_id` INT NOT NULL,
+  `quantity` INT NOT NULL DEFAULT 1,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uk_cart` (`couple_id`, `restaurant_id`, `user_id`, `dish_id`),
+  FOREIGN KEY (`couple_id`) REFERENCES `couples`(`id`),
+  FOREIGN KEY (`restaurant_id`) REFERENCES `restaurants`(`id`),
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`),
+  FOREIGN KEY (`dish_id`) REFERENCES `dishes`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 管理员表
 CREATE TABLE IF NOT EXISTS `admins` (
   `id` INT PRIMARY KEY AUTO_INCREMENT,
@@ -94,22 +111,21 @@ CREATE TABLE IF NOT EXISTS `admins` (
 
 -- ==================== 模拟数据 ====================
 
--- 管理员 (密码: admin123，使用 PBKDF2 哈希)
--- 格式: salt:hash
+-- 管理员 (密码: admin123，PBKDF2 哈希，格式: salt:hash)
 INSERT INTO `admins` (`username`, `password`, `nickname`) VALUES
-('admin', 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4:8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918d5c8e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5e5c5', '超级管理员');
+('admin', '00194223886fa16fd3e4f3ed2e3092a9:ebc3ee1b01a4a66fd0ae5201b9c4f826576ca05431048b824cb66a555e7499d3efece395553f63b2d3e2ae22aab71dc61432f9f395a741ade1bdaadd662f0398', '超级管理员');
 
--- 用户
+-- 用户（avatar 留空，前端使用 CSS 渲染昵称首字作为头像，无外部服务依赖）
 INSERT INTO `users` (`nickname`, `avatar`, `phone`) VALUES
-('小明', 'https://api.dicebear.com/7.x/avataaars/svg?seed=xiaoming', '13800138001'),
-('小红', 'https://api.dicebear.com/7.x/avataaars/svg?seed=xiaohong', '13800138002'),
-('阿杰', 'https://api.dicebear.com/7.x/avataaars/svg?seed=ajie', '13800138003'),
-('美美', 'https://api.dicebear.com/7.x/avataaars/svg?seed=meimei', '13800138004');
+('小明', '', '13800138001'),
+('小红', '', '13800138002'),
+('阿杰', '', '13800138003'),
+('美美', '', '13800138004');
 
 -- 情侣关系
-INSERT INTO `couples` (`user1_id`, `user2_id`, `invite_code`) VALUES
-(1, 2, 'LOVE2024'),
-(3, 4, 'SWEET99');
+INSERT INTO `couples` (`user1_id`, `user2_id`, `invite_code`, `status`) VALUES
+(1, 2, 'LOVE2024', 'active'),
+(3, 4, 'SWEET99', 'active');
 
 -- 餐厅（使用真实餐厅环境图片）
 INSERT INTO `restaurants` (`name`, `description`, `address`, `cover_image`, `rating`) VALUES

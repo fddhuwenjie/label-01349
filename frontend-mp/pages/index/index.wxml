@@ -26,7 +26,7 @@
       bindtap="goRestaurant"
     >
       <view class="cover-wrap">
-        <image class="cover" src="{{item.cover_image}}" mode="aspectFill" />
+        <image class="cover" src="{{item.cover_image}}" mode="aspectFill" binderror="onImgError" data-field="restaurants[{{index}}].cover_image" />
         <view class="rating">⭐ {{item.rating}}</view>
       </view>
       <view class="info">

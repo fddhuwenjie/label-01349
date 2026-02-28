@@ -171,6 +171,36 @@
   line-height: 44rpx;
 }
 
+/* 验证码输入行 */
+.code-wrapper {
+  margin-bottom: 32rpx;
+}
+
+.code-input {
+  flex: 1;
+}
+
+.send-code-btn {
+  font-size: 24rpx;
+  color: #bbb;
+  padding: 12rpx 20rpx;
+  border-radius: 24rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #f5f5f5;
+  transition: all 0.3s;
+}
+
+.send-code-btn.active {
+  color: #e91e63;
+  background: #fce4ec;
+}
+
+.send-code-btn.disabled {
+  color: #999;
+  background: #f0f0f0;
+}
+
 /* 微信登录按钮 */
 .wx-login-section {
   margin-top: 40rpx;

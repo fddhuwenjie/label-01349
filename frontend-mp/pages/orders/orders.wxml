@@ -31,10 +31,13 @@
           <text>暂无明细</text>
         </view>
         <view class="detail-list" wx:else>
-          <view class="detail-item" wx:for="{{orderItems[item.id]}}" wx:for-item="dish" wx:key="id">
-            <image class="dish-image" src="{{dish.dish_image}}" mode="aspectFill"></image>
+          <view class="detail-item" wx:for="{{orderItems[item.id]}}" wx:for-item="dish" wx:for-index="dishIdx" wx:key="id">
+            <image class="dish-image" src="{{dish.dish_image}}" mode="aspectFill" binderror="onImgError" data-field="orderItems.{{item.id}}[{{dishIdx}}].dish_image"></image>
             <view class="dish-info">
-              <text class="dish-name">{{dish.dish_name}}</text>
+              <view class="dish-name-row">
+                <text class="dish-name">{{dish.dish_name}}</text>
+                <text class="dish-user" wx:if="{{dish.user_nickname}}">{{dish.user_nickname}}</text>
+              </view>
               <view class="dish-bottom">
                 <text class="dish-price">¥{{dish.price}}</text>
                 <text class="dish-qty">x{{dish.quantity}}</text>

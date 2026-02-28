@@ -28,6 +28,8 @@ RUN npm install --omit=dev
 # 从构建阶段复制编译结果
 COPY --from=builder /app/dist ./dist
 
+RUN mkdir -p logs
+
 EXPOSE 3000
 
 CMD ["node", "dist/index.js"]

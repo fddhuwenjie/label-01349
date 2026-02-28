@@ -1,7 +1,12 @@
 // api.js - 接口封装
 const app = getApp()
 
+function getToken() {
+  return wx.getStorageSync('token') || ''
+}
+
 function request(url, options = {}) {
+  const token = getToken()
   return new Promise((resolve, reject) => {
     wx.request({
       url: `${app.globalData.apiBase}${url}`,
@@ -9,9 +14,23 @@ function request(url, options = {}) {
       data: options.data,
       header: {
         'content-type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.header,
       },
       success(res) {
+        if (res.statusCode === 401) {
+          wx.removeStorageSync('token')
+          wx.removeStorageSync('userInfo')
+          wx.removeStorageSync('coupleId')
+          app.globalData.userInfo = null
+          app.globalData.coupleId = null
+          wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
+          setTimeout(() => {
+            wx.reLaunch({ url: '/pages/login/login' })
+          }, 1500)
+          reject({ statusCode: 401, message: '登录已过期' })
+          return
+        }
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data)
         } else {
@@ -23,7 +42,6 @@ function request(url, options = {}) {
   })
 }
 
-// 模拟支付 - 开发测试用
 function mockPayment(orderInfo) {
   return new Promise((resolve) => {
     wx.showModal({
@@ -33,7 +51,6 @@ function mockPayment(orderInfo) {
       cancelText: '取消',
       success(res) {
         if (res.confirm) {
-          // 模拟支付延迟
           setTimeout(() => {
             resolve({ success: true })
           }, 500)
@@ -45,7 +62,6 @@ function mockPayment(orderInfo) {
   })
 }
 
-// 真实微信支付
 function realPayment(paymentParams) {
   return new Promise((resolve, reject) => {
     wx.requestPayment({
@@ -69,17 +85,25 @@ function realPayment(paymentParams) {
 }
 
 module.exports = {
-  // 登录
-  login: (phone) => request('/api/login', { method: 'POST', data: { phone } }),
+  sendCode: (phone) => request('/api/user/sendCode', { method: 'POST', data: { phone } }),
+  login: (phone, code) => request('/api/user/login', { method: 'POST', data: { phone, code } }),
+  quickLogin: (phone) => request('/api/user/quickLogin', { method: 'POST', data: { phone } }),
+  generateCoupleCode: () => request('/api/user/couple/generateCode', { method: 'POST' }),
+  bindCoupleByCode: (code) => request('/api/user/couple/bindByCode', { method: 'POST', data: { code } }),
+  getCoupleInfo: () => request('/api/user/couple/info'),
   getRestaurants: () => request('/api/restaurants'),
   getRestaurant: (id) => request(`/api/restaurants/${id}`),
   getMenu: (id) => request(`/api/restaurants/${id}/menu`),
+  getCloudCart: (restaurantId) => request(`/api/cart?restaurant_id=${restaurantId}`),
+  addCloudCart: (data) => request('/api/cart/add', { method: 'POST', data }),
+  updateCloudCart: (data) => request('/api/cart/update', { method: 'POST', data }),
+  removeCloudCart: (data) => request('/api/cart/remove', { method: 'POST', data }),
+  clearCloudCart: (data) => request('/api/cart/clear', { method: 'POST', data }),
   createOrder: (data) => request('/api/orders', { method: 'POST', data }),
-  getOrders: (coupleId) => request(`/api/orders?couple_id=${coupleId}`),
+  getOrders: () => request('/api/orders'),
   getOrderItems: (orderId) => request(`/api/orders/${orderId}/items`),
-  // 获取支付参数（真实支付时需要后端返回）
   getPaymentParams: (orderId) => request(`/api/orders/${orderId}/pay`, { method: 'POST' }),
-  // 支付接口
   mockPayment,
   realPayment,
+  healthCheck: () => request('/api/health'),
 }

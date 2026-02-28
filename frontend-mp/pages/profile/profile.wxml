@@ -6,15 +6,43 @@
       <view class="avatar">
         <text class="avatar-emoji">💕</text>
       </view>
-      <view class="couple-badge">情侣</view>
+      <view class="couple-badge" wx:if="{{hasBound}}">情侣</view>
     </view>
     <view class="user-info">
       <text class="nickname">{{userInfo.nickname}}</text>
-      <view class="couple-code" bindtap="copyCode">
+      <view class="couple-code" bindtap="copyCode" wx:if="{{userInfo.coupleCode}}">
         <text>邀请码: {{userInfo.coupleCode}}</text>
         <text class="copy-btn">复制</text>
       </view>
     </view>
+  </view>
+
+  <!-- 情侣关系卡片 -->
+  <view class="couple-card">
+    <view class="couple-card-title">情侣关系</view>
+    <block wx:if="{{hasBound && coupleInfo}}">
+      <view class="couple-bound">
+        <view class="couple-user">
+          <view class="couple-avatar">{{coupleInfo.me.nickname[0]}}</view>
+          <text class="couple-name">{{coupleInfo.me.nickname}}</text>
+        </view>
+        <view class="couple-heart">❤️</view>
+        <view class="couple-user">
+          <view class="couple-avatar partner">{{coupleInfo.partner.nickname[0]}}</view>
+          <text class="couple-name">{{coupleInfo.partner.nickname}}</text>
+        </view>
+      </view>
+      <view class="couple-tip">已绑定，共享订单与消费统计</view>
+    </block>
+    <block wx:else>
+      <view class="couple-unbound">
+        <text class="unbound-text">还未绑定情侣关系</text>
+        <view class="bind-actions">
+          <view class="bind-btn generate" bindtap="generateCode">生成邀请码</view>
+          <view class="bind-btn join" bindtap="showBindInput">输入邀请码绑定</view>
+        </view>
+      </view>
+    </block>
   </view>
 
   <!-- 统计卡片 -->
@@ -51,7 +79,20 @@
 
   <!-- 底部装饰 -->
   <view class="footer-decoration">
-    <text class="footer-text">和 TA 一起，每一餐都是约会 💕</text>
+    <text class="footer-text">和 TA 一起，每一餐都是约会</text>
+  </view>
+</view>
+
+<!-- 绑定邀请码弹窗 -->
+<view class="bind-modal-mask" wx:if="{{showBindModal}}" bindtap="hideBindModal">
+  <view class="bind-modal" catchtap="stopPropagation">
+    <view class="bind-modal-title">输入邀请码</view>
+    <view class="bind-modal-desc">请输入对方分享的邀请码完成绑定</view>
+    <input class="bind-input" placeholder="请输入邀请码" value="{{bindCode}}" bindinput="onBindCodeInput" maxlength="10" />
+    <view class="bind-modal-btns">
+      <view class="modal-btn cancel" bindtap="hideBindModal">取消</view>
+      <view class="modal-btn confirm" bindtap="confirmBind">确认绑定</view>
+    </view>
   </view>
 </view>
 

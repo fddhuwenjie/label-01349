@@ -19,8 +19,10 @@ backend/.env
 frontend-mp/node_modules/
 frontend-mp/miniprogram_npm/
 frontend-mp/.DS_Store
-frontend-mp/project.private.config.json
 frontend-mp/*.log
+
+# 微信开发者工具私有配置（各开发者本地生成，不应入库）
+**/project.private.config.json
 
 # ==================== Docker ====================
 *.tar

@@ -1,16 +1,16 @@
 services:
   mysql:
     image: mariadb:10.11
-    platform: linux/arm64
     container_name: couple-order-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root123456
-      MYSQL_DATABASE: couple_order
-      MYSQL_USER: couple
-      MYSQL_PASSWORD: couple123
+      # ⚠️ 生产环境部署前请修改以下密码为强密码
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-couple_order}
+      MYSQL_USER: ${MYSQL_USER:-couple}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-couple123}
     ports:
-      - "3307:3306"
+      - "${DB_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -27,21 +27,25 @@ services:
     container_name: couple-order-backend
     restart: unless-stopped
     ports:
-      - "3001:3000"
+      - "${BACKEND_PORT:-3001}:3000"
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${NODE_ENV:-production}
+      # 数据库连接（与 mysql 服务保持一致）
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
-      MYSQL_USER: couple
-      MYSQL_PASSWORD: couple123
-      MYSQL_DATABASE: couple_order
+      MYSQL_USER: ${MYSQL_USER:-couple}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-couple123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-couple_order}
+      # ⚠️ 生产环境必须修改为随机强密钥
+      JWT_SECRET: ${JWT_SECRET:-couple-order-jwt-secret-prod-change-me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       # 支付模式: mock(模拟) 或 production(真实微信支付)
-      PAYMENT_MODE: mock
+      PAYMENT_MODE: ${PAYMENT_MODE:-mock}
       # 微信支付配置 (生产环境需要填写真实值)
-      WECHAT_APP_ID: ""
-      WECHAT_MCH_ID: ""
-      WECHAT_API_KEY: ""
-      WECHAT_NOTIFY_URL: ""
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_MCH_ID: ${WECHAT_MCH_ID:-}
+      WECHAT_API_KEY: ${WECHAT_API_KEY:-}
+      WECHAT_NOTIFY_URL: ${WECHAT_NOTIFY_URL:-}
     depends_on:
       mysql:
         condition: service_healthy
