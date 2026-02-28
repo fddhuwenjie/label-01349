@@ -3,11 +3,19 @@
  *
  * 部署到生产环境时，只需将 ENV 改为 'production' 并填写对应配置即可。
  * 所有环境差异均通过此文件集中管理，无需修改业务代码。
+ * 
+ * 端口说明：
+ * - Docker 启动：后端映射到 3001 端口（docker-compose.yml 配置）
+ * - 本地开发：后端默认 3000 端口（npm run dev）
+ * - 如需修改端口，请同步修改此文件的 apiBase
  */
 const ENV = 'development' // 'development' | 'production'
 
 const envConfig = {
   development: {
+    // 本地开发默认使用 3000 端口（npm run dev）
+    // 如果使用 Docker 启动，请改为 3001
+    // 或者启动后端时指定端口：PORT=3001 npm run dev
     apiBase: 'http://localhost:3000',
     paymentMode: 'mock',
     loginMode: 'mock',

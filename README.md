@@ -24,6 +24,27 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
 - 后端 API：http://localhost:3001
 - 数据库：localhost:3307
 
+#### 端口冲突解决
+
+如果默认端口被占用，可通过环境变量修改：
+
+```bash
+# 方式1：命令行指定
+DB_PORT=3308 BACKEND_PORT=3002 docker compose up --build -d
+
+# 方式2：创建 .env 文件
+cat > .env << EOF
+DB_PORT=3308
+BACKEND_PORT=3002
+EOF
+docker compose up --build -d
+```
+
+修改端口后，需同步修改小程序配置 `frontend-mp/config.js` 中的 `apiBase`：
+```javascript
+apiBase: 'http://localhost:3002',  // 改为新的后端端口
+```
+
 ### 方式二：本地开发
 
 1. **启动 MySQL**
@@ -41,7 +62,12 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
    ```bash
    cd backend
    npm install
-   npm run dev
+   npm run dev  # 默认监听 3000 端口
+   ```
+
+   如需指定其他端口：
+   ```bash
+   PORT=3001 npm run dev  # 监听 3001 端口
    ```
 
 3. **微信小程序**
@@ -49,7 +75,9 @@ docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
    - 下载 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
    - 打开 `frontend-mp` 目录
    - AppID 配置：项目默认 AppID 为空，首次打开时选择「测试号」或填入自己的 AppID
-   - 后端地址配置：修改 `frontend-mp/config.js` 中的 `apiBase`（默认 `http://localhost:3001`，本地开发无需修改）
+   - **后端地址配置**：修改 `frontend-mp/config.js` 中的 `apiBase`
+     - 本地开发（npm run dev）：默认 `http://localhost:3000`，无需修改
+     - Docker 启动：改为 `http://localhost:3001`
    - **重要**：在微信开发者工具中勾选「详情 → 本地设置 → 不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」
 
 ---
