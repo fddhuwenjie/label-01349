@@ -8,77 +8,73 @@
 
 ### 方式一：Docker Compose 一键启动（推荐）
 
+> 仅需安装 [Docker Desktop](https://www.docker.com/products/docker-desktop/)，支持 Windows / macOS (Intel & Apple Silicon) / Linux。
+
 ```bash
 # 1. 克隆项目
 git clone <repository-url>
 cd 1349
 
-# 2. 启动服务
+# 2. 一键启动后端 + 数据库（首次构建约 1-2 分钟）
 docker compose up --build -d
 
-# 3. 等待服务启动完成（约 1-2 分钟）
-docker ps  # 查看容器状态，确保 mysql 和 backend 都是 Up 状态
+# 3. 验证服务就绪（数据库初始化需 30-60 秒，看到 "ok" 即成功）
+curl http://localhost:3001/api/health
+# 预期返回: {"code":0,"message":"情侣点菜服务运行中","data":{"status":"ok","db":true}}
 ```
 
 启动完成后：
 - 后端 API：http://localhost:3001
 - 数据库：localhost:3307
 
+### 方式二：打开小程序（与后端联调）
+
+1. 下载 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
+2. 打开项目中的 `frontend-mp` 目录
+3. AppID：项目默认为空，首次打开时选择「测试号」即可
+4. 勾选「详情 → 本地设置 → **不校验合法域名**、web-view（业务域名）、TLS 版本以及 HTTPS 证书」
+5. 小程序默认连接 `http://localhost:3001`，与 Docker 映射端口一致，**无需修改任何配置文件**
+
+> 以上两步即可在任何电脑上完成后端启动 + 小程序联调测试。
+
 #### 端口冲突解决
 
-如果默认端口被占用，可通过环境变量修改：
+如果默认端口被占用，可通过环境变量修改后端端口：
 
 ```bash
-# 方式1：命令行指定
-DB_PORT=3308 BACKEND_PORT=3002 docker compose up --build -d
-
-# 方式2：创建 .env 文件
-cat > .env << EOF
-DB_PORT=3308
-BACKEND_PORT=3002
-EOF
-docker compose up --build -d
+BACKEND_PORT=3002 docker compose up --build -d
 ```
 
-修改端口后，需同步修改小程序配置 `frontend-mp/config.js` 中的 `apiBase`：
+小程序端**无需修改任何文件**，在微信开发者工具 Console 中执行一行命令即可切换：
+
 ```javascript
-apiBase: 'http://localhost:3002',  // 改为新的后端端口
+wx.setStorageSync('API_BASE_OVERRIDE', 'http://localhost:3002')
 ```
 
-### 方式二：本地开发
+> 此覆盖保存在本地存储中，重启开发者工具后仍生效。清除：`wx.removeStorageSync('API_BASE_OVERRIDE')`
+
+### 方式三：本地开发（不用 Docker）
 
 1. **启动 MySQL**
 
    需本地安装 MySQL 8.0 或 MariaDB 10.11+，创建数据库并初始化：
-   ```bash
-   mysql -u root -p
-   CREATE DATABASE couple_order CHARACTER SET utf8mb4;
-   USE couple_order;
-   SOURCE backend/init.sql;
-   ```
+
+```bash
+mysql -u root -p
+CREATE DATABASE couple_order CHARACTER SET utf8mb4;
+USE couple_order;
+SOURCE backend/init.sql;
+```
 
 2. **启动后端**
 
-   ```bash
-   cd backend
-   npm install
-   npm run dev  # 默认监听 3000 端口
-   ```
+```bash
+cd backend
+npm install
+PORT=3001 npm run dev  # 监听 3001 端口，与小程序默认配置一致
+```
 
-   如需指定其他端口：
-   ```bash
-   PORT=3001 npm run dev  # 监听 3001 端口
-   ```
-
-3. **微信小程序**
-
-   - 下载 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
-   - 打开 `frontend-mp` 目录
-   - AppID 配置：项目默认 AppID 为空，首次打开时选择「测试号」或填入自己的 AppID
-   - **后端地址配置**：修改 `frontend-mp/config.js` 中的 `apiBase`
-     - 本地开发（npm run dev）：默认 `http://localhost:3000`，无需修改
-     - Docker 启动：改为 `http://localhost:3001`
-   - **重要**：在微信开发者工具中勾选「详情 → 本地设置 → 不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」
+3. **打开小程序**：同上方「方式二」步骤，无需额外配置
 
 ---
 
@@ -117,19 +113,12 @@ apiBase: 'http://localhost:3002',  // 改为新的后端端口
 
 ### 1. 启动服务
 
-```bash
-# 确保 Docker 已启动
-docker compose up --build -d
-
-# 检查服务状态
-docker ps
-# 应看到 couple-order-mysql 和 couple-order-backend 都是 Up 状态
-```
+参见上方「How to Run - 方式一」，执行 `docker compose up --build -d` 后等待 `curl http://localhost:3001/api/health` 返回 `"code":0` 即表示后端就绪。
 
 ### 2. 验证后端 API
 
 ```bash
-# 健康检查
+# 健康检查（应返回 code:0）
 curl http://localhost:3001/api/health
 
 # 获取餐厅列表
@@ -138,15 +127,13 @@ curl http://localhost:3001/api/restaurants
 # 获取指定餐厅菜单
 curl http://localhost:3001/api/restaurants/1/menu
 
-# 运行冒烟测试脚本
+# 运行冒烟测试脚本（可选）
 cd backend && npm run test:api
-
-# 预期返回 JSON 格式数据，code: 0 表示成功
 ```
 
 ### 3. 小程序测试流程
 
-1. **打开微信开发者工具**，导入 `frontend-mp` 目录
+1. **打开微信开发者工具**，导入 `frontend-mp` 目录（参见「方式二」的 4 个步骤）
 
 2. **登录/注册测试**
    - 首次打开进入登录页
@@ -384,7 +371,7 @@ docker compose up --build -d
 | `JWT_SECRET` | JWT 签名密钥 | 开发默认值 | **必须设置 ≥32 位随机字符串** |
 | `JWT_EXPIRES_IN` | Token 过期时间 | `7d` | 可选，支持 `1h`/`30m`/`7d` |
 | `PAYMENT_MODE` | 支付模式 | `mock` | 生产改为 `production` |
-| `NODE_ENV` | 运行环境 | `production` | 生产必须为 `production` |
+| `NODE_ENV` | 运行环境 | `development` | 生产必须改为 `production` |
 | `LOG_LEVEL` | 日志级别 | `info` | 可选，支持 `debug`/`info`/`warn`/`error` |
 
 > 生产环境下（`NODE_ENV=production`），若 `MYSQL_PASSWORD`、`JWT_SECRET` 等关键环境变量未设置，**服务将拒绝启动**并抛出明确的错误提示。

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { findCoupleByUserId } from '../services/userService';
 import { logger } from '../utils/logger';
+import { ErrorCode } from '../utils/response';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const JWT_SECRET = process.env.JWT_SECRET || (isProduction ? '' : 'couple-order-jwt-secret-dev');
@@ -53,7 +54,7 @@ export function signAdminToken(adminId: number): string {
 export function authRequired(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ code: 2001, message: '未登录或 Token 已过期' });
+    return res.status(401).json({ code: ErrorCode.AUTH_FAILED, message: '未登录或 Token 已过期', data: null });
   }
 
   const token = header.slice(7);
@@ -63,7 +64,7 @@ export function authRequired(req: Request, res: Response, next: NextFunction) {
     next();
   } catch (err) {
     logger.warn('AUTH', 'Token 验证失败', { error: (err as Error).message });
-    return res.status(401).json({ code: 2001, message: 'Token 无效或已过期，请重新登录' });
+    return res.status(401).json({ code: ErrorCode.AUTH_FAILED, message: 'Token 无效或已过期，请重新登录', data: null });
   }
 }
 
@@ -83,7 +84,7 @@ export async function authWithCouple(req: Request, res: Response, next: NextFunc
 export function adminRequired(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ code: 2001, message: '未登录或 Token 已过期' });
+    return res.status(401).json({ code: ErrorCode.AUTH_FAILED, message: '未登录或 Token 已过期', data: null });
   }
 
   const token = header.slice(7);
@@ -91,12 +92,12 @@ export function adminRequired(req: Request, res: Response, next: NextFunction) {
     const decoded = jwt.verify(token, JWT_SECRET) as AuthPayload;
     if (decoded.role !== 'admin') {
       logger.warn('AUTH', '非管理员尝试访问管理接口', { userId: decoded.userId, role: decoded.role });
-      return res.status(403).json({ code: 2003, message: '无权限访问' });
+      return res.status(403).json({ code: ErrorCode.FORBIDDEN, message: '无权限访问', data: null });
     }
     req.auth = { userId: decoded.userId, coupleId: null, role: 'admin' };
     next();
   } catch (err) {
     logger.warn('AUTH', '管理员 Token 验证失败', { error: (err as Error).message });
-    return res.status(401).json({ code: 2001, message: 'Token 无效或已过期，请重新登录' });
+    return res.status(401).json({ code: ErrorCode.AUTH_FAILED, message: 'Token 无效或已过期，请重新登录', data: null });
   }
 }

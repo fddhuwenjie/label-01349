@@ -3,11 +3,9 @@ import crypto from 'crypto';
 import { createOrder, getOrdersByCoupleId, getOrderById, getOrderItems } from '../services/orderService';
 import { success, error, serverError, ErrorCode } from '../utils/response';
 import { generateNonce } from '../utils/crypto';
-import { validateIdParam } from '../middleware/validate';
+import { validateIdParam, validateCreateOrderBody } from '../middleware/validate';
 import { logger } from '../utils/logger';
 import { authWithCouple } from '../middleware/auth';
-import { body } from 'express-validator';
-import { handleValidation } from '../middleware/validate';
 
 const router = Router();
 
@@ -20,29 +18,6 @@ const WECHAT_PAY_CONFIG = {
   apiKey: process.env.WECHAT_API_KEY || '',
   notifyUrl: process.env.WECHAT_NOTIFY_URL || '',
 };
-
-const validateCreateOrderBody = [
-  body('restaurant_id')
-    .notEmpty().withMessage('缺少restaurant_id')
-    .isInt({ min: 1 }).withMessage('restaurant_id必须为正整数'),
-  body('items')
-    .isArray({ min: 1 }).withMessage('菜品列表不能为空'),
-  body('items.*.dish_id')
-    .isInt({ min: 1 }).withMessage('菜品ID必须为正整数'),
-  body('items.*.quantity')
-    .isInt({ min: 1 }).withMessage('菜品数量必须为正整数'),
-  body('items.*.user_id')
-    .isInt({ min: 1 }).withMessage('用户ID必须为正整数'),
-  body('table_number')
-    .optional()
-    .isString().withMessage('桌号必须为字符串')
-    .isLength({ max: 10 }).withMessage('桌号长度不能超过10'),
-  body('note')
-    .optional()
-    .isString().withMessage('备注必须为字符串')
-    .isLength({ max: 500 }).withMessage('备注长度不能超过500'),
-  handleValidation,
-];
 
 router.post('/', validateCreateOrderBody, async (req: Request, res: Response) => {
   try {

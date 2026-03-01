@@ -1,27 +1,24 @@
 /**
  * 小程序全局配置
  *
- * 部署到生产环境时，只需将 ENV 改为 'production' 并填写对应配置即可。
- * 所有环境差异均通过此文件集中管理，无需修改业务代码。
- * 
- * 端口说明：
- * - Docker 启动：后端映射到 3001 端口（docker-compose.yml 配置）
- * - 本地开发：后端默认 3000 端口（npm run dev）
- * - 如需修改端口，请同步修改此文件的 apiBase
+ * 默认 apiBase 为 http://localhost:3001，与 Docker 映射端口一致，
+ * 克隆项目后 docker compose up --build -d 即可联调，无需改此文件。
+ *
+ * 如需临时切换后端地址（如端口冲突），在微信开发者工具 Console 中执行：
+ *   wx.setStorageSync('API_BASE_OVERRIDE', 'http://localhost:3002')
+ * 清除覆盖：
+ *   wx.removeStorageSync('API_BASE_OVERRIDE')
  */
 const ENV = 'development' // 'development' | 'production'
 
 const envConfig = {
   development: {
-    // 本地开发默认使用 3000 端口（npm run dev）
-    // 如果使用 Docker 启动，请改为 3001
-    // 或者启动后端时指定端口：PORT=3001 npm run dev
-    apiBase: 'http://localhost:3000',
+    apiBase: 'http://localhost:3001',
     paymentMode: 'mock',
     loginMode: 'mock',
   },
   production: {
-    apiBase: 'https://your-domain.com',    // TODO: 替换为真实后端域名（必须为 HTTPS）
+    apiBase: 'https://your-domain.com',
     paymentMode: 'production',
     loginMode: 'production',
   },
@@ -29,13 +26,20 @@ const envConfig = {
 
 const current = envConfig[ENV] || envConfig.development
 
+function getApiBase() {
+  try {
+    const override = wx.getStorageSync('API_BASE_OVERRIDE')
+    if (override) return override
+  } catch (e) { /* 非小程序环境忽略 */ }
+  return current.apiBase
+}
+
 module.exports = {
   env: ENV,
   isDev: ENV === 'development',
-  apiBase: current.apiBase,
+  apiBase: getApiBase(),
   paymentMode: current.paymentMode,
   loginMode: current.loginMode,
-  // 测试账号仅在 development 环境下生效
   mockUser: ENV === 'development' ? {
     phone: '13800138001',
     nickname: '小情侣',

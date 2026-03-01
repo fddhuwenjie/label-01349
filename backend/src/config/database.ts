@@ -27,7 +27,7 @@ const dbConfig = {
 let pool: mysql.Pool;
 let dbReady = false;
 
-const MAX_RETRIES = 15;
+const MAX_RETRIES = 30;
 const RETRY_INTERVAL_MS = 3000;
 
 export async function initDb(): Promise<void> {

@@ -1,13 +1,14 @@
-import { body, param, query, validationResult } from 'express-validator';
+import { body, param, validationResult } from 'express-validator';
 import { Request, Response, NextFunction } from 'express';
 import { logger } from '../utils/logger';
+import { ErrorCode } from '../utils/response';
 
 export function handleValidation(req: Request, res: Response, next: NextFunction) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     const details = errors.array().map(e => e.msg);
     logger.warn('VALIDATION', '参数校验失败', { url: req.originalUrl, errors: details });
-    return res.json({ code: 1001, message: details[0] });
+    return res.json({ code: ErrorCode.PARAM_ERROR, message: details[0], data: null });
   }
   next();
 }
@@ -29,10 +30,7 @@ export const validateAdminLogin = [
   handleValidation,
 ];
 
-export const validateCreateOrder = [
-  body('couple_id')
-    .notEmpty().withMessage('缺少couple_id')
-    .isInt({ min: 1 }).withMessage('couple_id必须为正整数'),
+export const validateCreateOrderBody = [
   body('restaurant_id')
     .notEmpty().withMessage('缺少restaurant_id')
     .isInt({ min: 1 }).withMessage('restaurant_id必须为正整数'),
@@ -58,13 +56,6 @@ export const validateCreateOrder = [
 export const validateIdParam = [
   param('id')
     .isInt({ min: 1 }).withMessage('ID参数必须为正整数'),
-  handleValidation,
-];
-
-export const validateCoupleIdQuery = [
-  query('couple_id')
-    .notEmpty().withMessage('缺少couple_id参数')
-    .isInt({ min: 1 }).withMessage('couple_id必须为正整数'),
   handleValidation,
 ];
 

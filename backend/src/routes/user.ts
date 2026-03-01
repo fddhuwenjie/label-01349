@@ -6,6 +6,7 @@ import { logger } from '../utils/logger';
 import { body } from 'express-validator';
 import { handleValidation } from '../middleware/validate';
 import { signToken, authRequired, authWithCouple } from '../middleware/auth';
+import { smsRateLimit, loginRateLimit } from '../middleware/rateLimit';
 
 const router = Router();
 
@@ -18,7 +19,7 @@ const validatePhone = [
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-router.post('/sendCode', validatePhone, async (req: Request, res: Response) => {
+router.post('/sendCode', smsRateLimit, validatePhone, async (req: Request, res: Response) => {
   try {
     const { phone } = req.body;
     const code = generateVerificationCode(phone);
@@ -40,7 +41,7 @@ const validateLoginWithCode = [
   handleValidation,
 ];
 
-router.post('/login', validateLoginWithCode, async (req: Request, res: Response) => {
+router.post('/login', loginRateLimit, validateLoginWithCode, async (req: Request, res: Response) => {
   try {
     const { phone, code } = req.body;
 
@@ -82,7 +83,7 @@ const validateQuickLogin = [
   handleValidation,
 ];
 
-router.post('/quickLogin', validateQuickLogin, async (req: Request, res: Response) => {
+router.post('/quickLogin', loginRateLimit, validateQuickLogin, async (req: Request, res: Response) => {
   try {
     const { phone } = req.body;
 

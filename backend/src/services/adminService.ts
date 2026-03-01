@@ -1,5 +1,6 @@
 import { getPool } from '../config/database';
 import { verifyPassword } from '../utils/crypto';
+import { logger } from '../utils/logger';
 
 export interface Admin {
   id: number;
@@ -18,12 +19,13 @@ export async function verifyAdmin(username: string, password: string): Promise<A
   if (admins.length === 0) return null;
   
   const admin = admins[0];
-  // 兼容明文密码（旧数据）和哈希密码
-  const isValid = admin.password.includes(':') 
-    ? verifyPassword(password, admin.password)
-    : admin.password === password;
-    
-  if (!isValid) return null;
+
+  if (!admin.password.includes(':')) {
+    logger.error('SECURITY', '管理员密码未哈希，请迁移为 PBKDF2 格式', { username: admin.username });
+    return null;
+  }
+
+  if (!verifyPassword(password, admin.password)) return null;
   
   return { id: admin.id, username: admin.username, nickname: admin.nickname };
 }
