@@ -41,17 +41,22 @@ export async function addToCart(
   );
 }
 
+function toMySQLDatetime(iso: string): string {
+  return iso.replace('T', ' ').replace(/\.\d{3}Z$/, '');
+}
+
 export async function setCartItemQty(
   coupleId: number, restaurantId: number, userId: number, dishId: number,
   quantity: number, expectedUpdatedAt?: string
 ): Promise<{ success: boolean; conflict: boolean }> {
   const pool = getPool();
+  const dbExpected = expectedUpdatedAt ? toMySQLDatetime(expectedUpdatedAt) : undefined;
 
   if (quantity <= 0) {
-    if (expectedUpdatedAt) {
+    if (dbExpected) {
       const [result] = await pool.execute(
         'DELETE FROM cart_items WHERE couple_id = ? AND restaurant_id = ? AND user_id = ? AND dish_id = ? AND updated_at = ?',
-        [coupleId, restaurantId, userId, dishId, expectedUpdatedAt]
+        [coupleId, restaurantId, userId, dishId, dbExpected]
       );
       const affected = (result as any).affectedRows;
       if (affected === 0) {
@@ -72,11 +77,11 @@ export async function setCartItemQty(
     return { success: true, conflict: false };
   }
 
-  if (expectedUpdatedAt) {
+  if (dbExpected) {
     const [result] = await pool.execute(
       `UPDATE cart_items SET quantity = ?, updated_at = NOW()
        WHERE couple_id = ? AND restaurant_id = ? AND user_id = ? AND dish_id = ? AND updated_at = ?`,
-      [quantity, coupleId, restaurantId, userId, dishId, expectedUpdatedAt]
+      [quantity, coupleId, restaurantId, userId, dishId, dbExpected]
     );
     const affected = (result as any).affectedRows;
     if (affected === 0) {
