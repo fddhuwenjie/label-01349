@@ -21,14 +21,11 @@ const WECHAT_PAY_CONFIG = {
 
 router.post('/', validateCreateOrderBody, async (req: Request, res: Response) => {
   try {
-    // 允许未绑定情侣时使用用户ID作为临时订单标识
     const coupleId = req.auth!.coupleId;
-    const userId = req.auth!.userId;
+    if (!coupleId) return error(res, ErrorCode.COUPLE_NOT_FOUND, '请先绑定情侣关系后再下单');
     const { restaurant_id, items, note, table_number } = req.body;
-    // 未绑定情侣时使用用户ID
-    const finalCoupleId = coupleId || userId;
-    const result = await createOrder(finalCoupleId, restaurant_id, items, note, table_number);
-    logger.info('ORDER', '订单创建成功', { orderId: result.id, coupleId: finalCoupleId, restaurantId: restaurant_id, itemCount: items.length });
+    const result = await createOrder(coupleId, restaurant_id, items, note, table_number);
+    logger.info('ORDER', '订单创建成功', { orderId: result.id, coupleId, restaurantId: restaurant_id, itemCount: items.length });
     success(res, result, '下单成功');
   } catch (err) {
     serverError(res, err as Error, '创建订单');
@@ -37,12 +34,9 @@ router.post('/', validateCreateOrderBody, async (req: Request, res: Response) =>
 
 router.get('/', async (req: Request, res: Response) => {
   try {
-    // 允许未绑定情侣时查看自己的订单
     const coupleId = req.auth!.coupleId;
-    const userId = req.auth!.userId;
-    const orders = coupleId 
-      ? await getOrdersByCoupleId(coupleId)
-      : await getOrdersByCoupleId(userId); // 未绑定时使用用户ID查询
+    if (!coupleId) return error(res, ErrorCode.COUPLE_NOT_FOUND, '请先绑定情侣关系');
+    const orders = await getOrdersByCoupleId(coupleId);
     success(res, orders);
   } catch (err) {
     serverError(res, err as Error, '获取订单列表');

@@ -23,7 +23,7 @@
   <view class="form-card">
     <!-- 手机号 -->
     <view class="input-wrapper">
-      <view class="input-icon">📱</view>
+      <view class="input-icon icon-phone"></view>
       <input 
         class="input" 
         type="number" 
@@ -38,7 +38,7 @@
 
     <!-- 验证码 -->
     <view class="input-wrapper code-wrapper">
-      <view class="input-icon">🔒</view>
+      <view class="input-icon icon-lock"></view>
       <input 
         class="input code-input" 
         type="number" 

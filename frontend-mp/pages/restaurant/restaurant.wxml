@@ -96,7 +96,7 @@
 <view class="cart-bar" wx:if="{{restaurant && !showTableModal}}">
   <view class="cart-left" bindtap="toggleCartPopup">
     <view class="cart-icon-wrapper {{cartTotalCount > 0 ? 'has-items' : ''}} {{cartBounce ? 'bounce' : ''}}">
-      <text class="cart-icon">🛒</text>
+      <view class="cart-icon"></view>
       <view class="cart-badge" wx:if="{{cartTotalCount > 0}}">{{cartTotalCount}}</view>
     </view>
     <view class="cart-info">
